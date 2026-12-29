@@ -1,0 +1,3232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Avatāra — Le Voyage des Dix · VR autonome</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1029;color:#fff7e6;
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .serif{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #shade{position:fixed;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(8,9,30,.55),rgba(8,9,30,0) 26%,rgba(8,9,30,0) 55%,rgba(8,9,30,.55))}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd97a;outline-offset:2px}
+
+  /* ---------- Barre du haut ---------- */
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:8px;align-items:center;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;pointer-events:none}
+  #topbar>*{pointer-events:auto}
+  .chip{background:rgba(16,18,52,.72);border:1px solid rgba(255,205,110,.4);border-radius:999px;
+    padding:7px 13px;font-size:14px;font-weight:700;color:#ffe9b8;backdrop-filter:blur(6px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #chip-main{flex:1;min-width:0;text-align:left}
+  .top-btn{background:rgba(16,18,52,.78);border:1px solid rgba(255,205,110,.5);color:#ffe9b8;
+    border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:800;backdrop-filter:blur(6px);flex:none}
+  .top-btn.vr{background:linear-gradient(135deg,#ffb84d,#ff8a5c);color:#401f02;border-color:#ffe2b0}
+  .top-btn:active{transform:scale(.97)}
+  @media (max-width:560px){.top-btn{padding:8px 10px;font-size:13.5px}#chip-main{display:none}#topbar{justify-content:flex-end}}
+
+  /* ---------- Écran défilant ---------- */
+  #screen{position:fixed;inset:0;z-index:10;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;
+    padding:calc(58px + env(safe-area-inset-top,0px)) 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    scrollbar-width:thin}
+  .wrap{max-width:760px;margin:0 auto}
+  .scene-spacer{height:min(34vh,320px);pointer-events:none}
+  .scene-spacer.small{height:min(24vh,210px)}
+  @media (max-width:560px){.scene-spacer{height:26vh}.scene-spacer.small{height:17vh}.card{padding:16px}#panel-body{font-size:16.5px}.game-head h2{font-size:24px}}
+  .hero{text-align:center;text-shadow:0 3px 18px rgba(0,0,0,.85);margin-bottom:14px}
+  .hero .feather{font-size:44px;line-height:1}
+  h1{margin:4px 0 0;font-size:clamp(42px,9vw,64px);font-weight:700;color:#fff3d6;line-height:1.05}
+  .subtitle{margin:2px 0 0;font-size:clamp(17px,4vw,22px);color:#ffd97a;letter-spacing:.05em}
+  .intro{margin:12px auto 0;max-width:620px;font-size:16.5px;line-height:1.55;color:#eef1ff;background:rgba(10,12,38,.52);border-radius:16px;padding:11px 16px;backdrop-filter:blur(5px)}
+  .card{background:linear-gradient(165deg,rgba(24,22,64,.93),rgba(12,14,44,.95));
+    border:1px solid rgba(255,205,110,.45);border-radius:20px;padding:20px;
+    box-shadow:0 22px 60px rgba(0,0,0,.55);backdrop-filter:blur(10px);margin:14px 0}
+  .card h2{margin:0 0 8px;font-size:21px;color:#ffd98a}
+  .card h3{margin:0 0 6px;font-size:19px;color:#ffd98a}
+  .card p{font-size:16.5px;line-height:1.58;margin:8px 0;color:#f4f1ff}
+  .dim{color:#c6cdf5!important}
+  .small{font-size:14px!important}
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:15px;
+    padding:15px 18px;font-size:18.5px;font-weight:800;margin:10px 0;min-height:58px;text-align:center}
+  .btn-main{background:linear-gradient(135deg,#ffb84d,#ff8a5c);color:#401f02;box-shadow:0 10px 28px rgba(255,150,70,.35)}
+  .btn-teal{background:linear-gradient(135deg,#2ea88a,#1d7f9e);color:#eafff6;box-shadow:0 10px 28px rgba(40,180,160,.3)}
+  .btn-ghost{background:rgba(255,255,255,.07);color:#ffe9b8;border:1px solid rgba(255,205,110,.5);font-size:16px;min-height:52px}
+  .btn:active{transform:scale(.985)}
+  .btn-row{display:flex;gap:9px}.btn-row .btn{flex:1}
+  @media (max-width:560px){.btn-row{flex-direction:column}.btn-row .btn{margin:5px 0}}
+  #diag{background:rgba(6,8,30,.75);border:1px solid rgba(159,232,201,.35);border-radius:14px;
+    padding:11px 14px;font-size:13.5px;line-height:1.65;color:#cfd6ff;margin-top:12px}
+  #diag b{color:#9fe8c9}#diag .bad{color:#ffb3a0}#diag .ok{color:#9fe8c9}
+  #vr-error{display:none;background:rgba(90,26,18,.92);border:1px solid #ff9a7a;border-radius:14px;
+    padding:13px 15px;font-size:15px;line-height:1.55;color:#ffe4da;margin-top:12px}
+  .chapter-list{list-style:none;margin:10px 0;padding:0}
+  .chapter-list li{display:flex;gap:11px;align-items:baseline;padding:7px 2px;font-size:16.5px;
+    border-bottom:1px solid rgba(255,255,255,.07)}
+  .chapter-list .num{width:34px;flex:none;color:#ffd98a;font-weight:700}
+  .chapter-list .done{color:#9fe8c9;font-weight:700}
+
+  /* ---------- Panneau de jeu ---------- */
+  .game-head{text-shadow:0 2px 12px rgba(0,0,0,.85);margin-bottom:4px;background:rgba(10,12,38,.48);border-radius:16px;padding:10px 14px;backdrop-filter:blur(5px)}
+  .scene-hint{text-align:center;color:#dfe5ff;font-size:13.5px;line-height:1.45;margin:8px 4px 0;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+  .game-head h2{margin:0;font-size:clamp(25px,6vw,34px);color:#ffd98a}
+  .game-head .sans{color:#cfd6ff;font-size:.62em}
+  .game-head p{margin:3px 0 0;color:#e8ecff;font-size:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .tag{background:rgba(16,18,52,.75);border:1px solid rgba(255,205,110,.35);border-radius:999px;
+    padding:4px 10px;font-size:12.5px;font-weight:700;color:#ffe9b8}
+  #panel-card{border:2px solid rgba(255,190,90,.65)}
+  #panel-title{font-size:clamp(21px,5vw,26px)}
+  #panel-body{font-size:17.5px;white-space:pre-line}
+  .reply-box{background:rgba(46,168,138,.16);border:1px solid rgba(159,232,201,.4);border-radius:13px;
+    padding:11px 14px;font-size:16.5px;line-height:1.55;margin:10px 0}
+  .opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.07);
+    border:2px solid rgba(255,190,90,.55);color:#fff7e6;border-radius:14px;
+    padding:14px 17px;font-size:17px;font-weight:650;line-height:1.4;margin:9px 0;min-height:56px}
+  .opt:hover{background:rgba(255,190,90,.16)}
+  .opt:active{background:#ffb84d;color:#401f02}
+  .opt.hint{border-style:dashed;font-size:15.5px;color:#cfd6ff;min-height:50px}
+  #panel-options.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}
+  #panel-options.grid .opt{margin:0;font-size:15.5px;padding:11px 13px;min-height:62px}
+  #panel-options.grid .opt.hint{grid-column:1/-1;min-height:50px}
+  .hp-row{margin:12px 0 4px}
+  .hp-lab{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:4px}
+  .hp-bar{height:15px;border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+  .hp-fill{height:100%;border-radius:8px;transition:width .45s ease}
+  .hp-hero{background:linear-gradient(90deg,#2ea88a,#9fe8c9)}
+  .hp-enemy{background:linear-gradient(90deg,#b03a4d,#ff8a7a)}
+  .combat-log{list-style:none;margin:10px 0 0;padding:0;color:#c6cdf5;font-size:14.5px;line-height:1.55}
+  .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  @media (max-width:560px){.gauges{grid-template-columns:repeat(2,1fr)}}
+  .gauge{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 11px}
+  .gauge .gl{font-size:12.5px;color:#c6cdf5}
+  .gauge .gb{height:8px;border-radius:5px;background:rgba(0,0,0,.45);margin:5px 0 3px;overflow:hidden}
+  .gauge .gf{height:100%;background:linear-gradient(90deg,#2fbfae,#ffd97a)}
+  .gauge .gv{font-size:16px;font-weight:800;color:#ffe9b8;font-variant-numeric:tabular-nums}
+  .phases{display:flex;gap:6px;margin-top:16px}
+  .phases i{flex:1;height:8px;border-radius:5px;background:rgba(0,0,0,.45)}
+  .phases i.on{background:linear-gradient(90deg,#ffb84d,#ffd97a)}
+  details.card summary{cursor:pointer;font-size:17px;font-weight:700;color:#ffd98a;min-height:36px}
+
+  /* ---------- Carte / journal / sac ---------- */
+  .map-item{margin:11px 0}
+  .map-head{display:flex;width:100%;align-items:center;gap:13px;text-align:left;background:none;border:0;color:inherit;padding:2px}
+  .map-head .sym{font-size:31px;flex:none;width:44px;text-align:center}
+  .map-head .mt{flex:1;min-width:0}
+  .map-head .mn{display:block;font-size:20px;font-weight:700;color:#ffd98a}
+  .map-head .md{display:block;font-size:14.5px;color:#c6cdf5;margin-top:2px;line-height:1.4}
+  .map-head .st{flex:none;font-size:14px;font-weight:700;color:#9fe8c9}
+  .locked{opacity:.55}
+  .journal-item{font-size:16.5px;line-height:1.58}
+  .inv-list{list-style:none;margin:8px 0;padding:0;font-size:17px;line-height:1.9}
+  input[type=text]{width:100%;border-radius:12px;border:1px solid rgba(255,205,110,.45);
+    background:rgba(6,8,30,.8);color:#fff7e6;padding:13px 15px;font-size:17px;min-height:52px}
+  label{font-size:16px;font-weight:700;color:#ffe9b8;display:block;margin-bottom:7px}
+  .cert{border:4px double rgba(255,190,90,.85);text-align:center;padding:30px 22px}
+  .cert .big-sym{font-size:56px;line-height:1}
+  .cert h2{font-size:clamp(26px,6vw,36px)}
+  .cert .name{font-size:clamp(28px,7vw,40px);font-weight:700;color:#fff3d6;margin:10px 0}
+  .cert .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;margin:16px auto}
+  .cert .grid p{background:rgba(255,255,255,.06);border-radius:11px;padding:9px;margin:0;font-size:15px}
+
+  /* ---------- Navigation basse ---------- */
+  #bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(12,14,44,.94);border-top:1px solid rgba(255,205,110,.35);backdrop-filter:blur(10px);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  #bottomnav .row{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  #bottomnav button{background:none;border:0;color:#c6cdf5;font-size:13.5px;font-weight:700;
+    padding:9px 2px 8px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  #bottomnav button .ic{font-size:23px;line-height:1}
+  #bottomnav button[aria-current=page]{color:#ffd98a}
+  #errbox{position:fixed;left:10px;right:10px;bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:60;display:none;background:rgba(90,10,10,.95);color:#ffe4da;border-radius:12px;padding:12px 14px;font-size:14.5px}
+  @media (prefers-reduced-motion:reduce){.hp-fill{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Scène 3D du voyage : glisse pour regarder autour, touche les orbes dorés et l'ombre"></canvas>
+<div id="shade"></div>
+
+<header id="topbar">
+  <div class="chip" id="chip-main">Avatāra · Le Voyage des Dix</div>
+  <button type="button" class="top-btn vr" id="btn-vr-top">Entrer en VR</button>
+  <button type="button" class="top-btn" id="btn-voice-top" aria-label="Lecture vocale du texte">Voix : non</button>
+  <button type="button" class="top-btn" id="btn-sound-top" aria-label="Activer ou couper les sons">Son : oui</button>
+</header>
+
+<main id="screen" aria-live="polite"></main>
+
+<nav id="bottomnav" aria-label="Navigation du voyage">
+  <div class="row">
+    <button type="button" data-nav="accueil"><span class="ic" aria-hidden="true">⌂</span>Accueil</button>
+    <button type="button" data-nav="jeu"><span class="ic" aria-hidden="true">▶</span>Jeu</button>
+    <button type="button" data-nav="carte"><span class="ic" aria-hidden="true">✦</span>Carte</button>
+    <button type="button" data-nav="journal"><span class="ic" aria-hidden="true">❧</span>Journal</button>
+    <button type="button" data-nav="sac"><span class="ic" aria-hidden="true">◉</span>Sac</button>
+  </div>
+</nav>
+<div id="errbox" role="alert"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   Avatāra — Le Voyage des Dix · version GitHub autonome
+   Un seul fichier HTML, aucun compte, aucune ressource externe.
+   Destiné à GitHub Pages (dossier avatara/ du dépôt Prana-quest),
+   comme Prana Quest et Jardin de Krishna : ouvre-le directement
+   dans le navigateur du Meta Quest, puis « Entrer en VR ».
+   Moteur WebGL + WebXR maison (léger, Quest et smartphone).
+   Progression sauvegardée en localStorage sur l'appareil,
+   jamais réinitialisée automatiquement.
+   Récits de la tradition gaudiya vaishnava, racontés avec nos
+   mots, références indiquées : aucune traduction protégée copiée.
+   ================================================================ */
+var $=function(id){return document.getElementById(id)};
+window.addEventListener("error",function(e){
+  var b=$("errbox");if(b){b.style.display="block";
+    b.textContent="Petit souci technique : "+(e.message||"erreur inconnue")+" — recharge la page si le voyage ne répond plus.";}});
+var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function lerp(a,b,t){return a+(b-a)*t}
+function rand(a,b){return a+Math.random()*(b-a)}
+function randi(a,b){return Math.round(rand(a,b))}
+function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------------- Contenu : les onze rencontres ----------------
+   Ordre du Dashavatara selon la tradition gaudiya vaishnava
+   (Balarāma en huitième, Krishna source de tous les avatars,
+   rencontré en finale). Kalki : prophétie, pas un fait accompli. */
+var GAUGE_LABELS={bhakti:"Bhakti · dévotion",dharma:"Dharma · justesse",
+  connaissance:"Connaissance",courage:"Courage"};
+var PHASE_LABELS={dialogue:"Rencontre et dialogue",quete:"Quête",
+  combat:"Combat au tour par tour",enigme:"Énigme de l'avatar",recompense:"Récompense"};
+var PHASE_ORDER=["dialogue","quete","combat","enigme","recompense"];
+var CHAPTERS=[
+ {
+  "id": "matsya",
+  "numeral": "I",
+  "name": "Matsya",
+  "sanskrit": "मत्स्य",
+  "title": "Le Poisson qui sauva les Vedas",
+  "era": "Aube des âges · le déluge primordial",
+  "place": "L'océan sans rivage",
+  "biome": "ocean",
+  "palette": {
+   "sky": "#0a1e3f",
+   "fog": "#12325e",
+   "ground": "#0e3a5c",
+   "accent": "#2fbfae",
+   "avatar": "#7fe7d8"
+  },
+  "symbol": "🐟",
+  "tradition": "Récit de la tradition : quand les eaux montent et que les Vedas sont dérobés, le Seigneur prend la forme d'un poisson immense et guide la barque du sage Manu, qui porte les semences de la vie.",
+  "source": "Bhāgavata Purāṇa, chant 8 · Matsya Purāṇa",
+  "intro": "Les eaux ont tout recouvert. Une lumière bouge sous la surface… Un poisson d'or, grand comme une colline, émerge devant toi, une corne scintillante sur le front.",
+  "dialogue": [
+   {
+    "text": "Voyageur, je suis Matsya. Les eaux montent, et ce qui doit traverser les âges doit être porté avec soin. Dis-moi : quand tout semble emporté, que gardes-tu en premier ?",
+    "choices": [
+     {
+      "label": "La parole reçue, les enseignements",
+      "gauge": "connaissance",
+      "reply": "Bien. Les Vedas traversent les déluges parce que quelqu'un les porte dans son cœur, pas seulement sur des feuilles."
+     },
+     {
+      "label": "Ceux que j'aime, avant tout",
+      "gauge": "bhakti",
+      "reply": "Le cœur qui protège les autres est déjà une barque. Manu l'avait compris."
+     },
+     {
+      "label": "Je ne lâche rien, je tiens la corde",
+      "gauge": "courage",
+      "reply": "Alors tiens-la. La corde que je te tends est le serpent Vasuki lui-même : la confiance devient ton gouvernail."
+     }
+    ]
+   },
+   {
+    "text": "Le démon Hayagriva a dérobé les Vedas pendant le sommeil de Brahma. Sans eux, le monde repartirait sans mémoire. M'aideras-tu à les retrouver dans les profondeurs ?",
+    "choices": [
+     {
+      "label": "Oui, guide-moi dans les eaux",
+      "gauge": "dharma",
+      "reply": "Alors plonge sans peur. La lumière que tu suis n'est pas la mienne : c'est celle que tu cherches."
+     },
+     {
+      "label": "Que dois-je apprendre d'abord ?",
+      "gauge": "connaissance",
+      "reply": "Que rien de précieux ne se perd pour toujours quand on le cherche avec sincérité."
+     }
+    ]
+   },
+   {
+    "text": "Souviens-toi de ceci, voyageur : je ne viens pas quand tout va bien. Je viens quand les eaux montent. C'est là que la dévotion apprend à nager.",
+    "choices": [
+     {
+      "label": "Je m'en souviendrai, Matsya",
+      "gauge": "bhakti",
+      "reply": "Alors le voyage peut commencer. Les dix formes t'attendent, une à une, dans l'ordre des âges."
+     },
+     {
+      "label": "Pourquoi dix formes ?",
+      "gauge": "connaissance",
+      "reply": "Parce que chaque âge a sa blessure, et chaque blessure appelle sa réponse. Avance, et tu comprendras."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Rassembler les semences de la vie",
+   "desc": "Trois graines de lumière flottent sur les eaux. Recueille-les pour la barque de Manu.",
+   "markers": [
+    "Graine des plantes",
+    "Graine des rivières",
+    "Graine des étoiles"
+   ],
+   "sideTitle": "Écouter le vieux tortue-marin",
+   "sideDesc": "Un ancien marin des eaux primordiales veut raconter ce qu'il a vu avant le déluge.",
+   "sideGauge": "connaissance",
+   "sideThanks": "« Avant les eaux, il y avait déjà le chant. Souviens-t'en quand tout se tait. »"
+  },
+  "enemy": {
+   "name": "Hayagriva, le voleur des Vedas",
+   "desc": "Le démon qui déroba les Vedas dans les profondeurs, selon le récit.",
+   "hp": 46,
+   "atk": 7,
+   "color": "#5b3a8e"
+  },
+  "riddle": {
+   "question": "Matsya te regarde de ses grands yeux d'or : « Je grandis chaque fois qu'on me partage, je meurs quand on me cache. Les déluges ne peuvent me noyer. Que suis-je ? »",
+   "options": [
+    "L'or des rois",
+    "La connaissance transmise",
+    "La force des bras",
+    "Le silence"
+   ],
+   "answer": 1,
+   "explanation": "La connaissance vivante : partagée, elle grandit ; gardée jalousement, elle s'éteint. C'est pour elle que Matsya a plongé.",
+   "hint": "Pense à ce que Hayagriva avait dérobé…"
+  },
+  "reward": {
+   "item": "Corne de lumière de Matsya",
+   "mantra": "Om Matsyāya namaḥ",
+   "ability": "Nager dans les épreuves : tes soins de prasadam rendent davantage."
+  },
+  "teaching": "Quand les eaux montent, ce qui traverse les âges, c'est ce que le cœur porte.",
+  "xp": 60
+ },
+ {
+  "id": "kurma",
+  "numeral": "II",
+  "name": "Kūrma",
+  "sanskrit": "कूर्म",
+  "title": "La Tortue qui porta la montagne",
+  "era": "Le barattage de l'océan de lait",
+  "place": "L'océan de lait, sous le mont Mandara",
+  "biome": "montagne",
+  "palette": {
+   "sky": "#1b1440",
+   "fog": "#2c2260",
+   "ground": "#3d5a80",
+   "accent": "#e8a33d",
+   "avatar": "#ffd98a"
+  },
+  "symbol": "🐢",
+  "tradition": "Récit de la tradition : devas et asuras barattent l'océan de lait pour obtenir le nectar d'immortalité. La montagne Mandara s'enfonce ; le Seigneur, tortue immense, la soutient sur sa carapace.",
+  "source": "Bhāgavata Purāṇa, chant 8",
+  "intro": "Une montagne entière pivote sur le dos d'une tortue colossale. Le serpent Vasuki sert de corde, l'océan de lait écume de lumière. Une voix calme monte des profondeurs.",
+  "dialogue": [
+   {
+    "text": "Je suis Kūrma. Tous tirent, tous s'agitent, et moi je porte. Dis-moi, voyageur : sais-tu être le point stable quand tout tourne autour de toi ?",
+    "choices": [
+     {
+      "label": "J'apprends, un souffle à la fois",
+      "gauge": "connaissance",
+      "reply": "Le souffle est ta première carapace. Le reste vient."
+     },
+     {
+      "label": "Je porte les miens, souvent en silence",
+      "gauge": "dharma",
+      "reply": "Alors tu connais déjà mon secret : porter sans réclamer est une forme d'amour."
+     },
+     {
+      "label": "Je préfère tirer sur la corde !",
+      "gauge": "courage",
+      "reply": "Tire donc, mais souviens-toi : sans fondation, même les dieux s'enfoncent."
+     }
+    ]
+   },
+   {
+    "text": "Du barattage sortiront des trésors… et un poison capable d'assombrir les mondes. Que feras-tu quand le poison montera ?",
+    "choices": [
+     {
+      "label": "Je chercherai qui peut le contenir",
+      "gauge": "connaissance",
+      "reply": "Shiva boira le poison et le gardera à la gorge. Chacun son rôle dans le grand barattage."
+     },
+     {
+      "label": "Je ne fuirai pas le travail commun",
+      "gauge": "courage",
+      "reply": "Bien. Le nectar ne vient jamais sans effort partagé."
+     }
+    ]
+   },
+   {
+    "text": "Le nectar n'est pas pour les impatients. Il vient à ceux qui barattent ensemble, même avec leurs opposés. Retiens cela pour la route.",
+    "choices": [
+     {
+      "label": "Travailler même avec mes opposés…",
+      "gauge": "dharma",
+      "reply": "Oui. Les asuras tiraient d'un côté, les devas de l'autre. Sans les deux, pas de nectar."
+     },
+     {
+      "label": "Je retiens la patience de la tortue",
+      "gauge": "bhakti",
+      "reply": "La patience n'est pas lenteur, voyageur. C'est la force qui ne se brise pas."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Stabiliser le barattage",
+   "desc": "Trois éclats du mont Mandara dérivent. Replace-les pour que la montagne tienne sur la carapace.",
+   "markers": [
+    "Éclat du nord",
+    "Éclat du sud",
+    "Éclat du sommet"
+   ],
+   "sideTitle": "Apporter de l'eau aux baratteurs",
+   "sideDesc": "Devas et asuras épuisés ont soif. Sers les deux camps sans distinction.",
+   "sideGauge": "dharma",
+   "sideThanks": "Un asura murmure : « Tu nous as servis aussi. On s'en souviendra. »"
+  },
+  "enemy": {
+   "name": "L'Écume du Poison Hālāhala",
+   "desc": "La brume toxique montée du barattage, force d'obscurcissement des récits.",
+   "hp": 58,
+   "atk": 8,
+   "color": "#3f7a4e"
+  },
+  "riddle": {
+   "question": "Kūrma souffle lentement : « On me cherche au fond de l'océan, je ne parais qu'après un long effort commun, et je ne me garde pas pour soi. Que suis-je ? »",
+   "options": [
+    "Le nectar d'immortalité partagé",
+    "La montagne Mandara",
+    "La corde Vasuki",
+    "L'écume des vagues"
+   ],
+   "answer": 0,
+   "explanation": "L'amṛta, le nectar : il naît de l'effort commun et perd son sens s'il est accaparé.",
+   "hint": "Pourquoi barattaient-ils l'océan, déjà ?"
+  },
+  "reward": {
+   "item": "Écaille du mont Mandara",
+   "mantra": "Om Kūrmāya namaḥ",
+   "ability": "Carapace intérieure : ta Défense protège davantage."
+  },
+  "teaching": "Être le point stable, porter sans réclamer : c'est aussi servir.",
+  "xp": 60
+ },
+ {
+  "id": "varaha",
+  "numeral": "III",
+  "name": "Varāha",
+  "sanskrit": "वराह",
+  "title": "Le Sanglier qui releva la Terre",
+  "era": "La Terre tombée dans les eaux causales",
+  "place": "Les profondeurs où la Terre s'était enfoncée",
+  "biome": "terre",
+  "palette": {
+   "sky": "#241233",
+   "fog": "#3a1f4d",
+   "ground": "#4a3220",
+   "accent": "#e8763d",
+   "avatar": "#ffb37a"
+  },
+  "symbol": "🐗",
+  "tradition": "Récit de la tradition : la Terre, Bhūmi, a sombré dans l'océan causal, entraînée par le démon Hiranyaksha. Le Seigneur, sanglier immense, plonge, la relève sur ses défenses et la repose doucement sur les eaux.",
+  "source": "Bhāgavata Purāṇa, chant 3",
+  "intro": "Un grondement doux fait vibrer les profondeurs. Un sanglier de lumière, grand comme un temple, remonte des eaux, la Terre entière posée sur ses défenses comme un lotus.",
+  "dialogue": [
+   {
+    "text": "Je suis Varāha. On m'a cherché dans le ciel, et je suis descendu dans la boue. Dis-moi : jusqu'où descendrais-tu pour relever ce qui est tombé ?",
+    "choices": [
+     {
+      "label": "Jusqu'au fond, s'il le faut",
+      "gauge": "courage",
+      "reply": "Alors tu as compris : l'amour ne craint pas la boue."
+     },
+     {
+      "label": "Je relèverai d'abord ce qui est près de moi",
+      "gauge": "dharma",
+      "reply": "Sage. La Terre commence toujours par le sol sous tes pieds."
+     },
+     {
+      "label": "Avec douceur, sans briser ce que je porte",
+      "gauge": "bhakti",
+      "reply": "Regarde mes défenses : assez fortes pour porter un monde, assez douces pour ne pas le blesser."
+     }
+    ]
+   },
+   {
+    "text": "Hiranyaksha rôde encore, fier de sa force. Il croit que ce qui est tombé lui appartient. Que lui répondras-tu ?",
+    "choices": [
+     {
+      "label": "Que la Terre n'appartient à aucun tyran",
+      "gauge": "courage",
+      "reply": "Bien parlé. Prépare ta lumière, voyageur."
+     },
+     {
+      "label": "Que même lui peut être relevé",
+      "gauge": "bhakti",
+      "reply": "Peut-être un jour. Mais d'abord, il faut l'arrêter de nuire."
+     }
+    ]
+   },
+   {
+    "text": "Quand je repose la Terre, je ne la lâche pas d'un coup. Je la dépose. Apprends l'art de déposer ce que tu portes.",
+    "choices": [
+     {
+      "label": "Déposer, pas lâcher. Je retiens.",
+      "gauge": "connaissance",
+      "reply": "C'est tout l'art du retour, voyageur."
+     },
+     {
+      "label": "Merci de m'avoir montré la boue lumineuse",
+      "gauge": "bhakti",
+      "reply": "La boue où pousse le lotus n'est jamais seulement de la boue."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Relever les rives de la Terre",
+   "desc": "Trois fragments de rivage flottent dans les eaux causales. Ramène-les à la Terre relevée.",
+   "markers": [
+    "Rive des fleuves",
+    "Rive des forêts",
+    "Rive des montagnes"
+   ],
+   "sideTitle": "Consoler Bhūmi, la Terre",
+   "sideDesc": "La Terre tremble encore de sa chute. Assieds-toi près d'elle un moment.",
+   "sideGauge": "bhakti",
+   "sideThanks": "La Terre soupire, apaisée : les fleurs rouvrent autour de toi."
+  },
+  "enemy": {
+   "name": "Hiranyaksha, l'œil d'or",
+   "desc": "Le démon des récits qui entraîna la Terre dans les profondeurs.",
+   "hp": 70,
+   "atk": 9,
+   "color": "#8e3a3a"
+  },
+  "riddle": {
+   "question": "Varāha secoue doucement ses défenses d'or : « Plus on me donne, plus je grandis. On ne peut me voler, seulement me recevoir. Je porte les mondes sans les écraser. Que suis-je ? »",
+   "options": [
+    "La force",
+    "La douceur qui porte",
+    "L'or",
+    "La colère juste"
+   ],
+   "answer": 1,
+   "explanation": "La douceur qui porte : elle grandit quand on la donne, et c'est elle qui repose la Terre sans la briser.",
+   "hint": "Regarde comment il dépose la Terre…"
+  },
+  "reward": {
+   "item": "Défense d'ivoire lumineux",
+   "mantra": "Om Varāhāya namaḥ",
+   "ability": "Force qui relève : ton attaque de lumière frappe plus fort."
+  },
+  "teaching": "Descendre dans la boue pour relever ce qui est tombé, puis le déposer avec douceur.",
+  "xp": 70
+ },
+ {
+  "id": "narasimha",
+  "numeral": "IV",
+  "name": "Narasimha",
+  "sanskrit": "नरसिंह",
+  "title": "L'Homme-Lion, protecteur de Prahlada",
+  "era": "Le palais d'Hiranyakashipu",
+  "place": "La salle des piliers, au crépuscule",
+  "biome": "palais",
+  "palette": {
+   "sky": "#2b0f1e",
+   "fog": "#471a30",
+   "ground": "#5c3a2e",
+   "accent": "#f2b04a",
+   "avatar": "#ffd27a"
+  },
+  "symbol": "🦁",
+  "tradition": "Récit de la tradition : le jeune Prahlada, dévot malgré son père tyrannique Hiranyakashipu, affirme que le Seigneur est partout, même dans un pilier. Au crépuscule, ni jour ni nuit, l'Homme-Lion surgit du pilier pour le protéger.",
+  "source": "Bhāgavata Purāṇa, chant 7",
+  "intro": "Le crépuscule embrase les piliers du palais. Un rugissement qui n'est pas de colère, mais de protection, fait vibrer la pierre. Une forme mi-homme mi-lion, rayonnante, se tient entre toi et l'ombre.",
+  "dialogue": [
+   {
+    "text": "Ne crains rien, voyageur. Je suis Narasimha, et ma fureur n'est que pour ceux qui écrasent les innocents. Dis-moi : où crois-tu que le Seigneur se trouve ?",
+    "choices": [
+     {
+      "label": "Partout, même dans un pilier de pierre",
+      "gauge": "bhakti",
+      "reply": "Tu réponds comme Prahlada. C'est pour cette réponse que le pilier s'est ouvert."
+     },
+     {
+      "label": "Dans le cœur de ceux qui aiment",
+      "gauge": "connaissance",
+      "reply": "Et donc partout où un cœur aime. Tu es sur la voie."
+     },
+     {
+      "label": "Là où un enfant est en danger",
+      "gauge": "courage",
+      "reply": "Alors tu sais pourquoi je rugis. Approche, sans peur."
+     }
+    ]
+   },
+   {
+    "text": "Prahlada n'a jamais demandé ma vengeance. Même face à son père, il a gardé un cœur pur. Que ferais-tu, toi, du pouvoir de punir ?",
+    "choices": [
+     {
+      "label": "Protéger, sans haïr",
+      "gauge": "dharma",
+      "reply": "C'est la leçon de ce palais : la force au service de l'innocence, jamais de la haine."
+     },
+     {
+      "label": "Je demanderais grâce pour le tyran",
+      "gauge": "bhakti",
+      "reply": "Prahlada l'a fait. Et son cœur est devenu plus grand que le palais."
+     }
+    ]
+   },
+   {
+    "text": "Après le rugissement vient le silence, et l'enfant s'approche pour m'apaiser. Souviens-toi : même la colère protectrice doit savoir redevenir douceur.",
+    "choices": [
+     {
+      "label": "Je retiens : protéger, puis apaiser",
+      "gauge": "connaissance",
+      "reply": "Alors tu peux traverser ce palais en paix."
+     },
+     {
+      "label": "Merci, protecteur des petits",
+      "gauge": "bhakti",
+      "reply": "Va, voyageur. Et si un pilier te semble vide, regarde mieux."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Allumer les lampes du palais",
+   "desc": "Trois lampes éteintes par la peur attendent une flamme. Rallume-les avant la nuit.",
+   "markers": [
+    "Lampe de l'entrée",
+    "Lampe des piliers",
+    "Lampe de la chambre de Prahlada"
+   ],
+   "sideTitle": "Écouter le chant de Prahlada",
+   "sideDesc": "L'enfant chante doucement, sans peur. Assieds-toi et écoute.",
+   "sideGauge": "bhakti",
+   "sideThanks": "Son chant te suit comme une lampe intérieure."
+  },
+  "enemy": {
+   "name": "Hiranyakashipu, le tyran",
+   "desc": "Le roi des récits qui persécutait son propre fils pour sa dévotion.",
+   "hp": 84,
+   "atk": 10,
+   "color": "#7a2e4d"
+  },
+  "riddle": {
+   "question": "Narasimha pose une patte immense sur le sol, sans bruit : « Je ne suis ni le jour ni la nuit, ni dedans ni dehors, et pourtant je protège. Le tyran avait fermé toutes les portes, sauf une. Laquelle ? »",
+   "options": [
+    "La porte du trésor",
+    "Le crépuscule, entre les contraires",
+    "La fenêtre du palais",
+    "Le souterrain secret"
+   ],
+   "answer": 1,
+   "explanation": "Hiranyakashipu croyait être invincible : ni de jour ni de nuit, ni dedans ni dehors… Narasimha vient au crépuscule, sur le seuil, entre les contraires. L'orgueil oublie toujours une porte.",
+   "hint": "À quelle heure sommes-nous, dans ce palais ?"
+  },
+  "reward": {
+   "item": "Griffe de protection",
+   "mantra": "Om Narasimhāya namaḥ",
+   "ability": "Rugissement protecteur : ton mantra blesse et soigne à la fois."
+  },
+  "teaching": "Protéger les innocents sans haïr, puis savoir redevenir douceur.",
+  "xp": 70
+ },
+ {
+  "id": "vamana",
+  "numeral": "V",
+  "name": "Vāmana",
+  "sanskrit": "वामन",
+  "title": "Le Petit Brahmane aux trois pas",
+  "era": "Le sacrifice du roi Bali",
+  "place": "L'aire du sacrifice, au bord de la Narmada",
+  "biome": "marches",
+  "palette": {
+   "sky": "#14264a",
+   "fog": "#213a6b",
+   "ground": "#6b5a3a",
+   "accent": "#f2d06b",
+   "avatar": "#ffe9a8"
+  },
+  "symbol": "☂️",
+  "tradition": "Récit de la tradition : le roi Bali, généreux mais conquérant des trois mondes, reçoit un petit brahmane qui ne demande que trois pas de terre. Le premier pas couvre la Terre, le deuxième le ciel ; pour le troisième, Bali offre sa propre tête, et gagne ainsi une place éternelle.",
+  "source": "Bhāgavata Purāṇa, chant 8",
+  "intro": "Un petit brahmane au parasol de lumière t'attend près du feu du sacrifice. Il sourit comme s'il connaissait déjà la fin de l'histoire — et la tienne.",
+  "dialogue": [
+   {
+    "text": "Je suis Vāmana. Je ne demande jamais beaucoup : trois pas de terre, pas un de plus. Dis-moi, voyageur : que possèdes-tu vraiment ?",
+    "choices": [
+     {
+      "label": "Rien que je puisse emporter",
+      "gauge": "connaissance",
+      "reply": "Alors tu es plus riche que Bali avant sa leçon."
+     },
+     {
+      "label": "Ce que je donne aux autres",
+      "gauge": "dharma",
+      "reply": "Bali donnait beaucoup, mais il gardait les trois mondes. Donner vraiment, c'est autre chose."
+     },
+     {
+      "label": "Mon cœur, et il est à offrir",
+      "gauge": "bhakti",
+      "reply": "C'est le troisième pas, voyageur. Tu as compris avant même de marcher."
+     }
+    ]
+   },
+   {
+    "text": "Bali était généreux, mais son orgueil grandissait avec son empire. Faut-il humilier un roi généreux ?",
+    "choices": [
+     {
+      "label": "Non : le libérer, pas l'humilier",
+      "gauge": "dharma",
+      "reply": "Exactement. Je ne suis pas venu le briser, mais le délivrer de ce qui le possédait."
+     },
+     {
+      "label": "S'il écrase les autres, oui",
+      "gauge": "courage",
+      "reply": "Regarde bien la fin du récit : Bali repart honoré, gardien de Sutala. La leçon élève, elle n'écrase pas."
+     }
+    ]
+   },
+   {
+    "text": "Un pas pour la Terre, un pas pour le ciel. Le troisième… c'est toujours celui du cœur. Prépare le tien.",
+    "choices": [
+     {
+      "label": "Mon troisième pas est pour toi",
+      "gauge": "bhakti",
+      "reply": "Alors marche, voyageur. La route des avatars continue."
+     },
+     {
+      "label": "Pourquoi si petit, Vāmana ?",
+      "gauge": "connaissance",
+      "reply": "Pour que les grands apprennent : ce qui compte ne se mesure pas en taille."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Préparer l'aire du sacrifice",
+   "desc": "Trois offrandes de lumière doivent être déposées autour du feu avant la demande des trois pas.",
+   "markers": [
+    "Offrande d'eau",
+    "Offrande de fleurs",
+    "Offrande de grains"
+   ],
+   "sideTitle": "Aider le serviteur de Bali",
+   "sideDesc": "Un vieux serviteur peine sous les plateaux d'offrandes. Porte-les avec lui.",
+   "sideGauge": "dharma",
+   "sideThanks": "« Le roi donne des mondes, toi tu donnes tes bras. Les deux comptent. »"
+  },
+  "enemy": {
+   "name": "L'Orgueil de l'Empire",
+   "desc": "La fierté conquérante qui possédait Bali, force d'illusion des récits.",
+   "hp": 92,
+   "atk": 11,
+   "color": "#6b4a8e"
+  },
+  "riddle": {
+   "question": "Vāmana lève son petit parasol : « Le premier pas couvre la Terre, le deuxième le ciel. Où se pose le troisième, celui qui libère ? »",
+   "options": [
+    "Sur la lune",
+    "Sur la tête offerte de Bali, le cœur qui se donne",
+    "Sur l'océan",
+    "Nulle part, il n'existe pas"
+   ],
+   "answer": 1,
+   "explanation": "Bali offre sa propre tête : le troisième pas se pose sur le cœur qui se donne. C'est ce don qui le libère et l'honore pour toujours.",
+   "hint": "Que reste-t-il à offrir quand on a tout donné ?"
+  },
+  "reward": {
+   "item": "Parasol de Vāmana",
+   "mantra": "Om Vāmanāya namaḥ",
+   "ability": "Trois pas : ton chakra/arc manque rarement sa cible."
+  },
+  "teaching": "Ce qui nous possède doit être rendu ; le troisième pas est celui du cœur.",
+  "xp": 80
+ },
+ {
+  "id": "parashurama",
+  "numeral": "VI",
+  "name": "Paraśurāma",
+  "sanskrit": "परशुराम",
+  "title": "Le Sage à la hache",
+  "era": "L'âge des rois tyranniques",
+  "place": "La forêt des ermitages, au pied des monts Mahendra",
+  "biome": "foret",
+  "palette": {
+   "sky": "#1a2e1a",
+   "fog": "#2a4a2e",
+   "ground": "#3a4a26",
+   "accent": "#e8a33d",
+   "avatar": "#ffe0a3"
+  },
+  "symbol": "🪓",
+  "tradition": "Récit de la tradition : quand des rois guerriers deviennent tyranniques et pillent les ermitages, Paraśurāma, brahmane à la hache, rétablit l'équilibre. Puis il dépose les armes et se retire en sage : la force n'est pas une demeure.",
+  "source": "Bhāgavata Purāṇa, chant 9 · Mahābhārata",
+  "intro": "Dans la clairière, un sage à la hache de lumière médite. L'arme repose au sol, comme un animal endormi. Il ouvre les yeux : « Approche. Je ne frappe plus. »",
+  "dialogue": [
+   {
+    "text": "Je suis Paraśurāma. J'ai manié la hache contre les tyrans, puis je l'ai déposée. Dis-moi : sais-tu, toi, déposer tes armes intérieures ?",
+    "choices": [
+     {
+      "label": "Mes colères sont lourdes à porter",
+      "gauge": "connaissance",
+      "reply": "Alors pose-les une à une. Une hache déposée ne rouille pas le cœur."
+     },
+     {
+      "label": "Je défends les faibles, puis je me retire",
+      "gauge": "dharma",
+      "reply": "C'est la voie : intervenir pour l'équilibre, jamais pour régner."
+     },
+     {
+      "label": "Je garde toujours une arme prête",
+      "gauge": "courage",
+      "reply": "Prête, oui. Mais qui la tient : toi, ou elle ?"
+     }
+    ]
+   },
+   {
+    "text": "Les rois que j'ai affrontés avaient oublié que le pouvoir est un service. Que ferais-tu d'un grand pouvoir, voyageur ?",
+    "choices": [
+     {
+      "label": "Servir, puis m'effacer",
+      "gauge": "dharma",
+      "reply": "Alors le pouvoir ne te corrompra pas. Il te traversera comme une rivière."
+     },
+     {
+      "label": "Protéger les ermitages et les sages",
+      "gauge": "bhakti",
+      "reply": "C'est pour eux que la hache s'est levée. Et pour eux qu'elle s'est reposée."
+     }
+    ]
+   },
+   {
+    "text": "Retiens ceci : la force qui ne sait pas s'arrêter devient ce qu'elle combattait. Va, et garde ta hache au sol le plus souvent possible.",
+    "choices": [
+     {
+      "label": "Force qui s'arrête : je retiens",
+      "gauge": "connaissance",
+      "reply": "Bien. La forêt te laisse passer."
+     },
+     {
+      "label": "Merci, sage de la clairière",
+      "gauge": "bhakti",
+      "reply": "Que tes pas soient légers, voyageur."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Restaurer les ermitages",
+   "desc": "Trois ermitages pillés attendent d'être relevés : bois, eau, feu sacré.",
+   "markers": [
+    "Bois pour le toit",
+    "Eau de la source",
+    "Feu sacré rallumé"
+   ],
+   "sideTitle": "Planter un arbre avec les ermites",
+   "sideDesc": "Les sages plantent un banian pour les générations futures.",
+   "sideGauge": "dharma",
+   "sideThanks": "« Tu ne verras pas son ombre entière. C'est pour cela qu'on plante. »"
+  },
+  "enemy": {
+   "name": "Kartavirya, le roi pillard",
+   "desc": "Le roi des récits dont l'armée pilla l'ermitage du sage Jamadagni.",
+   "hp": 104,
+   "atk": 12,
+   "color": "#8e5a2e"
+  },
+  "riddle": {
+   "question": "Paraśurāma désigne sa hache posée au sol : « Je suis plus forte déposée que levée, je protège sans blesser, et les sages me cultivent chaque jour. Que suis-je ? »",
+   "options": [
+    "La maîtrise de soi",
+    "La hache elle-même",
+    "La peur des rois",
+    "Le silence de la forêt"
+   ],
+   "answer": 0,
+   "explanation": "La maîtrise de soi : la vraie force de Paraśurāma, c'est de savoir déposer la hache.",
+   "hint": "Ce n'est pas un objet…"
+  },
+  "reward": {
+   "item": "Hache de lumière déposée",
+   "mantra": "Om Paraśurāmāya namaḥ",
+   "ability": "Force maîtrisée : tes attaques gagnent en puissance."
+  },
+  "teaching": "Intervenir pour l'équilibre, puis déposer les armes : la force n'est pas une demeure.",
+  "xp": 80
+ },
+ {
+  "id": "rama",
+  "numeral": "VII",
+  "name": "Rāma",
+  "sanskrit": "राम",
+  "title": "Le Prince du dharma, l'arc et la promesse",
+  "era": "L'exil de quatorze ans · le pont vers Lanka",
+  "place": "Le rivage de l'océan, face à Lanka",
+  "biome": "pont",
+  "palette": {
+   "sky": "#10203f",
+   "fog": "#1c3460",
+   "ground": "#2e4a5c",
+   "accent": "#f2b04a",
+   "avatar": "#a8d8ff"
+  },
+  "symbol": "🏹",
+  "tradition": "Récit de la tradition : Rāma, prince d'Ayodhya, accepte l'exil pour honorer la parole de son père, perd Sītā enlevée par Ravana, puis traverse l'océan sur un pont de pierres porté par les singes d'Hanuman pour la délivrer. Il incarne le dharma vécu.",
+  "source": "Rāmāyaṇa · Bhāgavata Purāṇa, chant 9",
+  "intro": "L'océan gronde devant le pont de pierres flottantes. Un prince à l'arc de lumière regarde l'horizon de Lanka. À ses pieds, les traces d'un serviteur dévoué : Hanuman est passé par là.",
+  "dialogue": [
+   {
+    "text": "Je suis Rāma. J'ai quitté un trône pour une parole donnée. Dis-moi, voyageur : que vaut ta parole quand elle te coûte ?",
+    "choices": [
+     {
+      "label": "Elle vaut tout : je tiens parole",
+      "gauge": "dharma",
+      "reply": "Alors tu connais le prix du dharma. Il se paie en silence, sans témoin."
+     },
+     {
+      "label": "Je fais de mon mieux, chaque jour",
+      "gauge": "bhakti",
+      "reply": "Le mieux sincère, répété chaque jour, finit par déplacer les océans."
+     },
+     {
+      "label": "Je tiens bon, même dans l'exil",
+      "gauge": "courage",
+      "reply": "L'exil n'est pas une fin. C'est une route qui purifie."
+     }
+    ]
+   },
+   {
+    "text": "Hanuman a traversé l'océan d'un bond, porté par le nom qu'il servait. Sais-tu ce que peut un cœur entièrement dévoué ?",
+    "choices": [
+     {
+      "label": "Il peut porter des montagnes",
+      "gauge": "bhakti",
+      "reply": "Hanuman l'a fait, littéralement, selon le récit. La dévotion donne des ailes."
+     },
+     {
+      "label": "Il ne connaît pas l'impossible",
+      "gauge": "courage",
+      "reply": "Parce qu'il ne se sert pas lui-même. Voilà le secret du bond."
+     }
+    ]
+   },
+   {
+    "text": "Le pont se construit pierre par pierre, par de petites mains. Ne méprise jamais les petites pierres de ton propre pont.",
+    "choices": [
+     {
+      "label": "Pierre par pierre, je retiens",
+      "gauge": "connaissance",
+      "reply": "Alors traverse, voyageur. Lanka de tes épreuves t'attend, et tu la traverseras."
+     },
+     {
+      "label": "Merci, prince de la promesse",
+      "gauge": "bhakti",
+      "reply": "Que ta parole te porte comme le pont porte les armées de lumière."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Poser les pierres du pont",
+   "desc": "Trois pierres marquées du nom sacré attendent d'être posées sur les eaux.",
+   "markers": [
+    "Pierre du rivage",
+    "Pierre du milieu",
+    "Pierre de Lanka"
+   ],
+   "sideTitle": "Remercier l'écureuil du pont",
+   "sideDesc": "Un petit écureuil a roulé dans le sable pour aider au pont. Rāma l'a caressé. À ton tour de le remercier.",
+   "sideGauge": "bhakti",
+   "sideThanks": "L'écureuil frétille : les petites aides comptent autant que les grandes."
+  },
+  "enemy": {
+   "name": "Ravana, roi de Lanka",
+   "desc": "Le roi aux dix têtes des récits, qui enleva Sītā par ruse.",
+   "hp": 118,
+   "atk": 13,
+   "color": "#5c2e6b"
+  },
+  "riddle": {
+   "question": "Rāma tend son arc vers l'horizon : « Je tiens un royaume sans couronne, je traverse les exils sans me rompre, et les ponts se construisent sur moi. Que suis-je ? »",
+   "options": [
+    "L'épée",
+    "La parole tenue",
+    "La richesse",
+    "La vengeance"
+   ],
+   "answer": 1,
+   "explanation": "La parole tenue : c'est elle qui fait de Rāma un roi avant même le trône, et sur elle repose tout le pont.",
+   "hint": "Pourquoi Rāma a-t-il accepté l'exil ?"
+  },
+  "reward": {
+   "item": "Arc de Rāma",
+   "mantra": "Om Rāmāya namaḥ · Jai Hanuman",
+   "ability": "Flèche du dharma : ton arc/chakra devient redoutable."
+  },
+  "teaching": "La parole tenue, pierre par pierre : le dharma vécu déplace les océans.",
+  "xp": 90
+ },
+ {
+  "id": "balarama",
+  "numeral": "VIII",
+  "name": "Balarāma",
+  "sanskrit": "बलराम",
+  "title": "Le Frère aîné, la charrue et la force douce",
+  "era": "Vrindavan et Dvaraka · le frère de Krishna",
+  "place": "Les champs de Vrindavan, au bord de la Yamuna",
+  "biome": "champ",
+  "palette": {
+   "sky": "#1c2a4a",
+   "fog": "#2c4066",
+   "ground": "#4a5c2e",
+   "accent": "#f2d06b",
+   "avatar": "#eaf2ff"
+  },
+  "symbol": "🌾",
+  "tradition": "Récit de la tradition gaudiya : Balarāma, frère aîné de Krishna, porte la charrue et le pilon. Force immense et cœur tendre, il laboure les champs, protège les siens et incarne le service fidèle — il est, dans cette liste, le huitième avatar, Krishna étant la source de tous.",
+  "source": "Bhāgavata Purāṇa, chants 10-11",
+  "intro": "Des champs dorés jusqu'à la Yamuna. Un géant bienveillant, charrue de lumière sur l'épaule, te fait signe : « Viens, voyageur. Ici on laboure, on partage, on rit. »",
+  "dialogue": [
+   {
+    "text": "Je suis Balarāma, le frère aîné. Ma force est grande, mais ce que j'aime, c'est nourrir les miens. Dis-moi : à quoi sert ta force, à toi ?",
+    "choices": [
+     {
+      "label": "À protéger et nourrir",
+      "gauge": "dharma",
+      "reply": "Alors nous sommes frères, voyageur. La charrue avant l'épée."
+     },
+     {
+      "label": "À servir celui que j'aime",
+      "gauge": "bhakti",
+      "reply": "Servir Krishna est ma joie. Chacun a quelqu'un à servir de tout cœur."
+     },
+     {
+      "label": "Je la découvre encore",
+      "gauge": "connaissance",
+      "reply": "Laboure ton champ intérieur : la force y pousse comme le blé."
+     }
+    ]
+   },
+   {
+    "text": "On me dit parfois rude, moi qui ai détourné la Yamuna d'un trait de charrue. Mais regarde : les champs boivent, les villages vivent. La force juste fait-elle peur ?",
+    "choices": [
+     {
+      "label": "Non, si elle sert la vie",
+      "gauge": "dharma",
+      "reply": "Bien dit. La rivière détournée nourrit plus qu'elle n'effraie."
+     },
+     {
+      "label": "Elle impressionne, puis rassure",
+      "gauge": "courage",
+      "reply": "Comme un grand frère. C'est exactement cela."
+     }
+    ]
+   },
+   {
+    "text": "Krishna joue de la flûte, moi je tiens la charrue. Le monde a besoin des deux : du chant et du labour. Garde les deux en toi.",
+    "choices": [
+     {
+      "label": "Le chant et le labour, je retiens",
+      "gauge": "connaissance",
+      "reply": "Alors tu es prêt pour les âges qui viennent."
+     },
+     {
+      "label": "Merci, frère aîné",
+      "gauge": "bhakti",
+      "reply": "Va, petit frère de route. La Yamuna te salue."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Labourer les champs de Vrindavan",
+   "desc": "Trois sillons de lumière attendent la charrue pour que le grain lève.",
+   "markers": [
+    "Sillon du matin",
+    "Sillon de midi",
+    "Sillon du soir"
+   ],
+   "sideTitle": "Partager le repas des laboureurs",
+   "sideDesc": "Les paysans partagent leur prasadam à l'ombre d'un arbre. Assieds-toi avec eux.",
+   "sideGauge": "bhakti",
+   "sideThanks": "Le repas partagé a le goût des fêtes."
+  },
+  "enemy": {
+   "name": "Dhenuka, le démon des palmiers",
+   "desc": "Le démon des récits qui gardait la forêt de palmiers de Vrindavan.",
+   "hp": 128,
+   "atk": 14,
+   "color": "#4a6b2e"
+  },
+  "riddle": {
+   "question": "Balarāma plante sa charrue dans la terre dorée : « Je retourne la terre pour qu'elle donne, je suis l'arme qui nourrit au lieu de blesser. Que suis-je ? »",
+   "options": [
+    "L'épée",
+    "La charrue",
+    "Le pilon de guerre",
+    "La faucille des moissons"
+   ],
+   "answer": 1,
+   "explanation": "La charrue de Balarāma : la force tournée vers la vie, qui laboure au lieu de détruire.",
+   "hint": "Que porte-t-il sur l'épaule ?"
+  },
+  "reward": {
+   "item": "Charrue de Balarāma",
+   "mantra": "Om Balarāmāya namaḥ",
+   "ability": "Force du frère aîné : tes points de vie maximum augmentent."
+  },
+  "teaching": "Le chant et le labour : la force juste nourrit et protège.",
+  "xp": 90
+ },
+ {
+  "id": "bouddha",
+  "numeral": "IX",
+  "name": "Bouddha",
+  "sanskrit": "बुद्ध",
+  "title": "L'Éveillé de la compassion",
+  "era": "L'âge de la compassion · Bodh Gaya",
+  "place": "Sous l'arbre de la Bodhi, à l'aube",
+  "biome": "bodhi",
+  "palette": {
+   "sky": "#241a3f",
+   "fog": "#382a5c",
+   "ground": "#3f4a33",
+   "accent": "#f2c14e",
+   "avatar": "#ffe9b8"
+  },
+  "symbol": "🪷",
+  "tradition": "Dans la tradition vaishnava, Bouddha est honoré comme un avatar venu enseigner la compassion et détourner les hommes de la violence. Le bouddhisme le présente comme l'Éveillé, fondateur de sa voie : les deux traditions se respectent ici sans se confondre.",
+  "source": "Bhāgavata Purāṇa, chant 1 et 2 · tradition bouddhique",
+  "intro": "Sous un immense arbre, une présence assise, immobile, rayonne d'un calme qui apaise même les oiseaux. Des pétales tombent lentement, comme une neige de lumière.",
+  "dialogue": [
+   {
+    "text": "Je suis Bouddha. Je suis venu quand les sacrifices devenaient violence, pour rappeler la compassion. Dis-moi, voyageur : que fais-tu de la souffrance des autres ?",
+    "choices": [
+     {
+      "label": "Je ne peux pas rester indifférent",
+      "gauge": "bhakti",
+      "reply": "Alors ton cœur est déjà éveillé à moitié. L'autre moitié : agir sans haïr."
+     },
+     {
+      "label": "J'essaie de comprendre avant de juger",
+      "gauge": "connaissance",
+      "reply": "Comprendre est la première compassion. Le jugement rapide est une seconde violence."
+     },
+     {
+      "label": "Je protège les êtres sans défense",
+      "gauge": "dharma",
+      "reply": "C'est pour eux que je me suis assis sous cet arbre, et relevé."
+     }
+    ]
+   },
+   {
+    "text": "Tout passe, voyageur : les empires, les colères, même les douleurs. Que reste-t-il, quand tout passe ?",
+    "choices": [
+     {
+      "label": "L'amour donné aux autres",
+      "gauge": "bhakti",
+      "reply": "Il ne passe pas comme les choses. Il se transmet, de cœur en cœur."
+     },
+     {
+      "label": "La paix de l'esprit éveillé",
+      "gauge": "connaissance",
+      "reply": "Oui. Et cette paix se partage comme une lampe allume une autre lampe."
+     }
+    ]
+   },
+   {
+    "text": "Ne me crois pas sur parole : éprouve, médite, vérifie par ton expérience. C'est aussi un enseignement. Va en paix.",
+    "choices": [
+     {
+      "label": "Éprouver par moi-même, je retiens",
+      "gauge": "connaissance",
+      "reply": "Alors tu marches déjà sur la voie, quel que soit son nom."
+     },
+     {
+      "label": "Merci pour ce calme, Éveillé",
+      "gauge": "bhakti",
+      "reply": "Emporte-le : il ne pèse rien, et il éclaire tout."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Déposer les offrandes de compassion",
+   "desc": "Trois bols de lumière attendent d'être déposés pour les êtres qui souffrent, sans distinction.",
+   "markers": [
+    "Bol pour les affamés",
+    "Bol pour les malades",
+    "Bol pour les êtres sans voix"
+   ],
+   "sideTitle": "Libérer les oiseaux en cage",
+   "sideDesc": "Un marchand vend des oiseaux en cage près de l'arbre. Rachat et liberté, en douceur.",
+   "sideGauge": "dharma",
+   "sideThanks": "Les oiseaux s'envolent en spirale : le ciel applaudit sans bruit."
+  },
+  "enemy": {
+   "name": "Māra, le voile de l'illusion",
+   "desc": "La force des récits qui tenta l'Éveillé sous l'arbre de la Bodhi.",
+   "hp": 138,
+   "atk": 15,
+   "color": "#4a3a6b"
+  },
+  "riddle": {
+   "question": "Bouddha ouvre lentement les yeux : « Je grandis quand on me donne, je guéris sans médicament, et même les ennemis peuvent me recevoir. Que suis-je ? »",
+   "options": [
+    "La compassion",
+    "La richesse",
+    "Le pouvoir",
+    "La gloire"
+   ],
+   "answer": 0,
+   "explanation": "La compassion : elle grandit en se donnant, guérit ce que les remèdes n'atteignent pas, et n'exclut personne.",
+   "hint": "C'est le cœur de son enseignement…"
+  },
+  "reward": {
+   "item": "Pétale de l'arbre de la Bodhi",
+   "mantra": "Om Buddhasya namaḥ · Om mani padme hūm",
+   "ability": "Compassion éveillée : ton mantra soigne davantage."
+  },
+  "teaching": "La compassion qui comprend avant de juger, et qui n'exclut personne.",
+  "xp": 100
+ },
+ {
+  "id": "kalki",
+  "numeral": "X",
+  "name": "Kalki",
+  "sanskrit": "कल्कि",
+  "title": "Le Cavalier de l'aube à venir",
+  "era": "Prophétie · la fin de l'âge sombre, selon la tradition",
+  "place": "L'horizon de l'aube, sur le cheval blanc Devadatta",
+  "biome": "aube",
+  "palette": {
+   "sky": "#2e1a3f",
+   "fog": "#4a2a5c",
+   "ground": "#4a3a4a",
+   "accent": "#ffb37a",
+   "avatar": "#fff2d8"
+  },
+  "symbol": "🐎",
+  "tradition": "Prophétie de la tradition : à la fin du Kali-yuga, l'âge sombre, Kalki viendra sur un cheval blanc, épée de lumière à la main, pour clore l'âge de l'injustice et ouvrir un âge nouveau. Ce chapitre est une vision d'espérance, pas un fait accompli.",
+  "source": "Bhāgavata Purāṇa, chant 12 · Kalki Purāṇa",
+  "intro": "L'horizon s'embrase d'une aube qui n'est pas encore venue. Un cavalier blanc se tient dans la lumière naissante, lointain et proche à la fois, comme une promesse.",
+  "dialogue": [
+   {
+    "text": "Je suis Kalki, celui qui viendra. Tu me rencontres en vision, voyageur, car mon heure n'est pas encore là. Dis-moi : que fais-tu, toi, en attendant l'aube ?",
+    "choices": [
+     {
+      "label": "Je tiens la lampe allumée",
+      "gauge": "bhakti",
+      "reply": "Alors l'aube a déjà commencé, là où tu te tiens."
+     },
+     {
+      "label": "Je répare ce que je peux, ici, maintenant",
+      "gauge": "dharma",
+      "reply": "C'est exactement ce que j'attends des miens : préparer l'âge nouveau par des actes justes."
+     },
+     {
+      "label": "Je ne perds pas courage dans le noir",
+      "gauge": "courage",
+      "reply": "Le courage dans la nuit vaut plus que la bravoure en plein jour."
+     }
+    ]
+   },
+   {
+    "text": "Mon épée, selon la prophétie, tranchera l'injustice. Mais dis-moi : quelle est la première injustice à trancher ?",
+    "choices": [
+     {
+      "label": "Celle que je porte en moi",
+      "gauge": "connaissance",
+      "reply": "Tu as compris la prophétie mieux que bien des rois. L'âge nouveau commence dans un cœur."
+     },
+     {
+      "label": "Celle qui écrase les plus faibles",
+      "gauge": "dharma",
+      "reply": "Oui. Et commence près de toi, sans attendre mon cheval."
+     }
+    ]
+   },
+   {
+    "text": "Ne m'attends pas les bras croisés, voyageur. Chaque acte de lumière avance mon aube. Un dernier pas te reste : celui vers la source de toutes ces formes.",
+    "choices": [
+     {
+      "label": "Je suis prêt pour la source",
+      "gauge": "bhakti",
+      "reply": "Alors écoute… une flûte joue, au bord de la Yamuna."
+     },
+     {
+      "label": "Je préparerai l'aube, chaque jour",
+      "gauge": "courage",
+      "reply": "C'est tout ce que la prophétie demande. Va, voyageur de l'aube."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Allumer les feux de l'aube",
+   "desc": "Trois feux d'espérance attendent d'être allumés sur les collines, pour ceux qui veillent dans la nuit.",
+   "markers": [
+    "Feu de la colline est",
+    "Feu de la colline nord",
+    "Feu de la colline du village"
+   ],
+   "sideTitle": "Réconforter un veilleur de nuit",
+   "sideDesc": "Un vieil homme veille seul, craignant que l'aube ne vienne plus. Veille un moment avec lui.",
+   "sideGauge": "bhakti",
+   "sideThanks": "« À deux, la nuit est moins longue. Merci, voyageur. »"
+  },
+  "enemy": {
+   "name": "L'Ombre du Kali-yuga",
+   "desc": "La force d'obscurcissement de l'âge sombre, telle que la prophétie la décrit.",
+   "hp": 152,
+   "atk": 16,
+   "color": "#33244a"
+  },
+  "riddle": {
+   "question": "Kalki lève son épée de lumière vers l'horizon : « On m'attend à la fin des temps, mais je commence chaque fois qu'un cœur choisit la lumière. Que suis-je ? »",
+   "options": [
+    "La fin du monde",
+    "L'aube qui commence en chacun",
+    "Le cheval blanc",
+    "La peur du noir"
+   ],
+   "answer": 1,
+   "explanation": "L'aube commence en chacun : la prophétie de Kalki est une espérance active, pas une attente passive.",
+   "hint": "Kalki vient de te le dire, à sa façon…"
+  },
+  "reward": {
+   "item": "Plume du cheval blanc Devadatta",
+   "mantra": "Om Kalkine namaḥ",
+   "ability": "Espérance active : tous tes dons sont renforcés pour la rencontre finale."
+  },
+  "teaching": "L'aube commence en chacun : préparer l'âge nouveau par des actes de lumière.",
+  "xp": 110
+ },
+ {
+  "id": "krishna",
+  "numeral": "✦",
+  "name": "Krishna",
+  "sanskrit": "कृष्ण",
+  "title": "La Source de tous les avatars",
+  "era": "Vrindavan, au crépuscule · la synthèse du voyage",
+  "place": "Au bord de la Yamuna, sous le kadamba",
+  "biome": "vrindavan",
+  "palette": {
+   "sky": "#1a1440",
+   "fog": "#2c2260",
+   "ground": "#2e4a33",
+   "accent": "#f2b04a",
+   "avatar": "#8ab8ff"
+  },
+  "symbol": "🪈",
+  "tradition": "Dans la tradition gaudiya vaishnava, Krishna n'est pas seulement un avatar parmi d'autres : il est la source de tous les avatars (svayaṁ bhagavān). Les dix formes traversées trouvent en lui leur origine et leur synthèse, au son de la flûte de Vrindavan.",
+  "source": "Bhāgavata Purāṇa, chant 10 · Bhagavad-gītā",
+  "intro": "Une flûte joue au bord de la Yamuna. Les paons écoutent, les vaches lèvent la tête, et le crépuscule devient doré. Krishna est là, plume de paon dans les cheveux, sourire qui contient tous les âges traversés.",
+  "dialogue": [
+   {
+    "text": "Te voilà, voyageur. Tu as nagé avec Matsya, porté avec Kūrma, relevé avec Varāha, protégé avec Narasimha… Dis-moi : qu'as-tu appris de mes dix formes ?",
+    "choices": [
+     {
+      "label": "Que tu viens toujours quand on a besoin de toi",
+      "gauge": "bhakti",
+      "reply": "Toujours. Sous la forme que l'âge appelle. Tu l'as vu de tes propres yeux, maintenant."
+     },
+     {
+      "label": "Que chaque âge a sa réponse",
+      "gauge": "connaissance",
+      "reply": "Et que la réponse est toujours la même personne. C'est le secret du voyage."
+     },
+     {
+      "label": "Que le cœur est le vrai champ de bataille",
+      "gauge": "courage",
+      "reply": "Arjuna l'a appris à Kurukshetra. Toi, tu l'as appris en marchant. Bienvenue."
+     }
+    ]
+   },
+   {
+    "text": "À Arjuna, j'ai dit : fais ton devoir sans t'attacher aux fruits, et remets-moi ton cœur. À toi, après ce long voyage, je demande : que veux-tu, vraiment ?",
+    "choices": [
+     {
+      "label": "Te servir et t'aimer, simplement",
+      "gauge": "bhakti",
+      "reply": "Alors tu as tout, voyageur. Le reste n'est que décor."
+     },
+     {
+      "label": "Continuer à apprendre et à transmettre",
+      "gauge": "connaissance",
+      "reply": "Transmets donc. Une lampe qui en allume une autre ne perd rien."
+     },
+     {
+      "label": "Aider les autres à traverser leurs eaux",
+      "gauge": "dharma",
+      "reply": "Tu seras leur Matsya, leur pont, leur lampe. C'est le plus beau fruit du voyage."
+     }
+    ]
+   },
+   {
+    "text": "Le voyage des Dix s'achève, mais le tien commence. Garde la flûte en toi : quand le monde fera trop de bruit, écoute la note qui vient du cœur. Je suis là, à chaque pas.",
+    "choices": [
+     {
+      "label": "Merci, Krishna. Je garde la note.",
+      "gauge": "bhakti",
+      "reply": "Alors danse, voyageur. La Yamuna chante avec toi."
+     },
+     {
+      "label": "Je reviendrai te voir, souvent",
+      "gauge": "bhakti",
+      "reply": "Je compte dessus. La porte de Vrindavan est toujours ouverte."
+     }
+    ]
+   }
+  ],
+  "quest": {
+   "title": "Recueillir les notes de la flûte",
+   "desc": "Trois notes de lumière flottent au-dessus de la Yamuna. Recueille-les pour ton cœur.",
+   "markers": [
+    "Note du matin",
+    "Note du crépuscule",
+    "Note de la nuit étoilée"
+   ],
+   "sideTitle": "Danser avec les villageois de Vrindavan",
+   "sideDesc": "Les habitants dansent au son de la flûte. Entre dans le cercle.",
+   "sideGauge": "bhakti",
+   "sideThanks": "Le cercle s'ouvre : tu fais partie de la danse, maintenant."
+  },
+  "enemy": {
+   "name": "Le Voile de l'Oubli",
+   "desc": "La dernière ombre : celle qui fait oublier la lumière traversée.",
+   "hp": 168,
+   "atk": 17,
+   "color": "#241a4a"
+  },
+  "riddle": {
+   "question": "Krishna baisse sa flûte et te regarde, malicieux : « Dix formes, dix âges, dix leçons… et pourtant une seule personne. Où se trouve-t-elle, en ce moment même ? »",
+   "options": [
+    "Loin, dans un ciel inaccessible",
+    "Ici, et dans le cœur de celui qui cherche",
+    "Seulement dans les livres anciens",
+    "Nulle part, c'est un symbole"
+   ],
+   "answer": 1,
+   "explanation": "Ici, et dans le cœur de celui qui cherche : c'est la synthèse du voyage. Les formes passent, la présence demeure.",
+   "hint": "Prahlada le savait déjà, devant un pilier…"
+  },
+  "reward": {
+   "item": "Plume de paon de Krishna",
+   "mantra": "Hare Krishna · Hare Rāma",
+   "ability": "La note du cœur : voyage accompli, certificat personnel de fin de voyage."
+  },
+  "teaching": "Dix formes, une seule présence : garde la note de la flûte dans ton cœur.",
+  "xp": 150
+ }
+];
+
+/* ---------------- État et sauvegarde locale ---------------- */
+var SAVE_KEY="avatara-voyage-des-dix-v1";
+function defaultState(){return {
+  started:false,chapter:0,phase:"dialogue",step:-1,reply:null,
+  gauges:{bhakti:0,dharma:0,connaissance:0,courage:0},xp:0,
+  inventory:[],mantras:[],journal:[],completed:[],sideDone:[],
+  markers:0,heroHp:60,heroMax:60,enemyHp:0,prasadam:3,mantraCd:0,
+  riddleSolved:false,riddleMsg:null,combatLog:[],
+  sound:true,voice:false,name:"Voyageur",finished:false};}
+function loadState(){
+  var s=defaultState();
+  try{
+    var raw=window.localStorage.getItem(SAVE_KEY);
+    if(!raw)return s;
+    var p=JSON.parse(raw);
+    for(var k in s){if(p[k]!==undefined)s[k]=p[k];}
+    s.gauges=Object.assign({bhakti:0,dharma:0,connaissance:0,courage:0},p.gauges||{});
+    ["inventory","mantras","journal","completed","sideDone","combatLog"].forEach(function(k){
+      if(!Array.isArray(s[k]))s[k]=[];});
+    s.chapter=clamp(Math.floor(s.chapter)||0,0,CHAPTERS.length-1);
+    if(PHASE_ORDER.indexOf(s.phase)<0)s.phase="dialogue";
+  }catch(e){/* sauvegarde illisible : on repart proprement, sans effacer l'ancienne */}
+  return s;}
+var state=loadState();
+var screen="accueil", mapOpen=null, mapPage=0, vrMsg="", saveNote="", pulseT=0;
+function save(){
+  try{window.localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+    saveNote="Progression sauvegardée sur cet appareil.";
+  }catch(e){saveNote="Sauvegarde locale impossible ici (navigateur privé ?) : ta partie continue pour cette session.";}}
+function chapter(){return CHAPTERS[state.chapter]}
+function level(){return 1+Math.floor(state.xp/100)}
+function unlockedMax(){
+  var i=0;while(i<CHAPTERS.length&&state.completed.indexOf(i)>=0)i++;
+  return Math.min(i,CHAPTERS.length-1);}
+function addGauge(g,n){state.gauges[g]=(state.gauges[g]||0)+(n||2)}
+function logJournal(entry){state.journal.push(entry)}
+function startChapter(idx){
+  var ch=CHAPTERS[idx];
+  var heroMax=60+state.completed.length*6+(state.completed.indexOf(7)>=0?15:0);
+  state.started=true;state.chapter=idx;state.phase="dialogue";state.step=-1;
+  state.reply=null;state.markers=0;state.heroMax=heroMax;state.heroHp=heroMax;
+  state.enemyHp=ch.enemy.hp;state.prasadam=3;state.mantraCd=0;
+  state.riddleSolved=false;state.riddleMsg=null;state.combatLog=[];
+  sceneChapter=-1; /* reconstruire le décor */}
+
+/* ---------------- Sons synthétisés (mutables) ---------------- */
+var AC=null,master=null,ambientStarted=false;
+function initAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=state.sound?0.9:0;
+    var comp=AC.createDynamicsCompressor();
+    master.connect(comp);comp.connect(AC.destination);
+    startAmbient();
+  }catch(e){AC=null;}}
+function setSound(on){
+  state.sound=on;save();
+  if(master&&AC)master.gain.linearRampToValueAtTime(on?0.9:0,AC.currentTime+0.25);
+  syncTopbar();}
+function noiseBuffer(){var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate);
+  var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;return buf;}
+function startAmbient(){
+  if(ambientStarted||!AC)return;ambientStarted=true;
+  /* eau lointaine + bourdon doux de tanpura */
+  var src=AC.createBufferSource();src.buffer=noiseBuffer();src.loop=true;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=380;
+  var g=AC.createGain();g.gain.value=0.014;
+  src.connect(f);f.connect(g);g.connect(master);src.start();
+  [130.81,196.0,261.63].forEach(function(fr,i){
+    var o=AC.createOscillator();o.type="sine";o.frequency.value=fr;
+    var og=AC.createGain();og.gain.value=0.012/(i+1);
+    var lfo=AC.createOscillator();lfo.frequency.value=0.07+i*0.03;
+    var lg=AC.createGain();lg.gain.value=0.005;
+    lfo.connect(lg);lg.connect(og.gain);
+    o.connect(og);og.connect(master);o.start();lfo.start();});}
+function tone(freq,dur,type,gain,when,glideTo){
+  if(!AC||!state.sound)return;
+  try{
+    var t0=AC.currentTime+(when||0);
+    var osc=AC.createOscillator(),g=AC.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(freq,t0);
+    if(glideTo)osc.frequency.exponentialRampToValueAtTime(glideTo,t0+dur);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(gain||0.12,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g);g.connect(master);
+    osc.start(t0);osc.stop(t0+dur+0.05);
+  }catch(e){}}
+var sfx={
+  bowl:function(){tone(196,1.9,"sine",0.17);tone(294,1.5,"sine",0.07);tone(392,1.2,"sine",0.05);},
+  flute:function(){tone(587,0.55,"sine",0.10,0,659);tone(784,0.75,"sine",0.09,0.32,880);},
+  hit:function(){tone(160,0.22,"triangle",0.18,0,70);tone(880,0.14,"sawtooth",0.035);},
+  hurt:function(){tone(220,0.3,"triangle",0.13,0,130);},
+  success:function(){tone(523,0.4,"sine",0.11);tone(659,0.4,"sine",0.11,0.16);tone(784,0.85,"sine",0.12,0.32);},
+  orb:function(){tone(1046,0.5,"sine",0.10,0,1568);}
+};
+function play(fn){initAudio();if(state.sound)fn();}
+
+/* ---------------- Lecture vocale optionnelle ---------------- */
+var lastSpokenKey="";
+function speakText(text){
+  try{
+    if(!window.speechSynthesis)return false;
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="fr-FR";u.rate=0.95;
+    var voices=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++){
+      if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf("fr")===0){u.voice=voices[i];break;}}
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){return false;}}
+function speakPanel(force){
+  var p=currentPanel();
+  var key=p.title+"|"+p.body;
+  if(!force&&key===lastSpokenKey)return;
+  lastSpokenKey=key;
+  if(!speakText(p.title+". "+p.body))
+    vrMsg="La lecture vocale n'est pas disponible sur cet appareil.";}
+function setVoice(on){
+  state.voice=on;save();syncTopbar();
+  if(on)speakPanel(true);
+  else if(window.speechSynthesis)window.speechSynthesis.cancel();}
+
+/* ================================================================
+   LOGIQUE DU JEU — dialogue, quête, combat, énigme, récompense
+   (même déroulé que la version Muse d'origine)
+   ================================================================ */
+function afterChange(){
+  save();renderDOM();updatePanelTexture();
+  if(state.voice)speakPanel(false);}
+
+function dialogueAdvance(){
+  var ch=chapter();
+  if(state.step<0){state.step=0;play(sfx.bowl);afterChange();return;}
+  if(state.reply){
+    state.reply=null;
+    if(state.step>=ch.dialogue.length-1){
+      state.phase="quete";
+      logJournal("Chapitre "+ch.numeral+" — "+ch.name+" : "+ch.teaching);
+      play(sfx.flute);
+    }else state.step+=1;
+    afterChange();return;}
+  afterChange();}
+function dialogueChoice(idx){
+  var ch=chapter(),step=ch.dialogue[state.step];
+  if(!step||!step.choices[idx])return;
+  addGauge(step.choices[idx].gauge,2);
+  state.reply=step.choices[idx].reply;
+  play(sfx.orb);burstAt(avatarPos(),hex(ch.palette.accent),18);
+  afterChange();}
+function collectMarker(){
+  if(state.phase!=="quete"||state.markers>=3)return;
+  state.markers=Math.min(3,state.markers+1);
+  play(sfx.orb);
+  var mp=markerPos(state.markers-1);
+  burstAt(mp,[1,0.85,0.45],26);
+  if(state.markers>=3)addGauge("courage",1);
+  afterChange();}
+function sideQuest(){
+  var ch=chapter();
+  if(state.sideDone.indexOf(state.chapter)>=0)return;
+  state.sideDone.push(state.chapter);
+  addGauge(ch.quest.sideGauge,2);
+  logJournal("Quête secondaire — "+ch.quest.sideTitle+" : "+ch.quest.sideThanks);
+  state.reply=ch.quest.sideThanks;
+  play(sfx.success);afterChange();}
+function goCombat(){
+  var ch=chapter();
+  state.reply=null;state.phase="combat";
+  state.enemyHp=ch.enemy.hp;state.heroHp=state.heroMax;state.prasadam=3;state.mantraCd=0;
+  state.combatLog=[ch.enemy.name+" se dresse devant toi. "+ch.enemy.desc+" À toi d'agir, voyageur."];
+  play(sfx.bowl);afterChange();}
+function combatAction(idx){
+  if(state.phase!=="combat")return;
+  var ch=chapter(),lines=[];
+  var enemyHp=state.enemyHp,heroHp=state.heroHp,defending=false;
+  if(idx===0){ /* attaque de lumière */
+    var dmg=randi(12,18)+Math.floor(state.gauges.courage/4)+(state.completed.indexOf(2)>=0?3:0);
+    enemyHp-=dmg;
+    lines.push("Ton attaque de lumière frappe "+ch.enemy.name+" : −"+dmg+" PV.");
+    play(sfx.hit);pulseT=1;burstAt(enemyPos(),[1,0.85,0.45],22);
+  }else if(idx===1){ /* mantra sacré */
+    if(state.mantraCd>0){
+      lines.push("Le mantra se recharge encore… choisis une autre action.");
+      state.combatLog=state.combatLog.concat(lines).slice(-8);
+      afterChange();return;}
+    var dmg2=randi(9,15)+Math.floor(state.gauges.bhakti/4);
+    var heal=6+(state.completed.indexOf(8)>=0?6:0);
+    enemyHp-=dmg2;heroHp=Math.min(state.heroMax,heroHp+heal);
+    state.mantraCd=2;
+    lines.push("Tu chantes "+ch.reward.mantra+" : −"+dmg2+" PV pour l'ombre, +"+heal+" PV pour toi.");
+    play(sfx.flute);pulseT=1;burstAt(enemyPos(),hex(ch.palette.accent),22);
+  }else if(idx===2){ /* arc / chakra */
+    var hitChance=state.completed.indexOf(4)>=0?0.92:0.80;
+    if(Math.random()<hitChance){
+      var dmg3=randi(18,28)+Math.floor(state.gauges.dharma/4)+(state.completed.indexOf(6)>=0?4:0);
+      enemyHp-=dmg3;
+      lines.push("L'arc/chakra de lumière traverse l'ombre : −"+dmg3+" PV !");
+      play(sfx.hit);pulseT=1;burstAt(enemyPos(),[1,0.95,0.7],30);
+    }else{
+      lines.push("Le chakra de lumière frôle l'ombre sans la toucher.");
+      play(sfx.hurt);}
+  }else{ /* défense + prasadam */
+    defending=true;
+    if(state.prasadam>0){
+      state.prasadam-=1;
+      var heal2=20+(state.completed.indexOf(0)>=0?8:0);
+      heroHp=Math.min(state.heroMax,heroHp+heal2);
+      lines.push("Tu te mets en défense et partages le prasadam : +"+heal2+" PV (reste "+state.prasadam+").");
+    }else{
+      heroHp=Math.min(state.heroMax,heroHp+5);
+      lines.push("Tu te mets en défense et reprends souffle : +5 PV.");}
+    play(sfx.bowl);}
+  if(state.mantraCd>0&&idx!==1)state.mantraCd-=1;
+  if(enemyHp<=0){
+    state.enemyHp=0;state.heroHp=heroHp;state.phase="enigme";state.riddleMsg=null;
+    lines.push(ch.enemy.name+" se dissipe en lumière. "+ch.name+" s'approche : « Avant la récompense, voyageur, réponds à mon énigme. »");
+    state.combatLog=state.combatLog.concat(lines).slice(-8);
+    addGauge("courage",2);play(sfx.success);
+    burstAt(enemyPos(),[1,0.9,0.6],60);
+    afterChange();return;}
+  /* riposte de l'ombre */
+  var dmgTaken=randi(ch.enemy.atk-3,ch.enemy.atk+3);
+  if(defending||state.completed.indexOf(1)>=0)
+    dmgTaken=Math.round(dmgTaken*(defending?0.4:0.8));
+  heroHp-=dmgTaken;
+  lines.push(ch.enemy.name+" riposte : −"+dmgTaken+" PV pour toi.");
+  if(heroHp<=0){ /* défaite douce, sans punition */
+    heroHp=state.heroMax;enemyHp=ch.enemy.hp;
+    lines.push("Tu tombes… et une lumière douce te relève. Aucune punition, voyageur : respire, et réessaie. Les avatars ne ferment jamais la porte.");
+    play(sfx.bowl);
+  }else play(sfx.hurt);
+  state.enemyHp=enemyHp;state.heroHp=heroHp;
+  state.combatLog=state.combatLog.concat(lines).slice(-8);
+  afterChange();}
+function riddleHint(){
+  var ch=chapter();
+  state.riddleMsg="« Écoute un indice : "+ch.riddle.hint+" »";
+  play(sfx.orb);afterChange();}
+function riddleAnswer(idx){
+  var ch=chapter();
+  if(state.riddleSolved)return;
+  if(idx===ch.riddle.answer){
+    state.riddleSolved=true;
+    state.riddleMsg="« Juste, voyageur. » "+ch.riddle.explanation;
+    addGauge("connaissance",3);play(sfx.success);
+    burstAt(avatarPos(),[1,0.9,0.6],40);
+  }else{
+    state.riddleMsg="« Pas encore. Écoute un indice : "+ch.riddle.hint+" » Réessaie, sans crainte.";
+    play(sfx.hurt);}
+  afterChange();}
+function receiveReward(){
+  var ch=chapter();
+  state.phase="recompense";
+  if(state.completed.indexOf(state.chapter)<0){
+    state.completed.push(state.chapter);
+    state.xp+=ch.xp;
+    if(state.inventory.indexOf(ch.reward.item)<0)state.inventory.push(ch.reward.item);
+    if(state.mantras.indexOf(ch.reward.mantra)<0)state.mantras.push(ch.reward.mantra);
+    logJournal("Récompense de "+ch.name+" : "+ch.reward.item+" · "+ch.reward.mantra+" (+"+ch.xp+" XP)");
+    if(state.chapter>=CHAPTERS.length-1)state.finished=true;}
+  play(sfx.success);burstAt(avatarPos(),[1,0.85,0.45],70);
+  afterChange();}
+function rewardNext(){
+  if(state.chapter>=CHAPTERS.length-1){setScreen("certificat");play(sfx.flute);return;}
+  play(sfx.bowl);
+  startChapter(state.chapter+1);
+  setScreen("jeu");afterChange();}
+function continueHere(){
+  initAudio();play(sfx.bowl);
+  if(!state.started)startChapter(0);
+  setScreen("jeu");afterChange();}
+function openChapter(idx){
+  initAudio();play(sfx.bowl);
+  startChapter(idx);setScreen("jeu");afterChange();}
+
+/* Panneau courant : partagé entre l'écran plat et le panneau VR */
+function currentPanel(){
+  var ch=chapter();
+  if(screen==="accueil"){
+    var body=state.started
+      ? "Chapitre "+ch.numeral+" · "+ch.name+" — "+ch.title+". Étape : "+PHASE_LABELS[state.phase]+
+        ". Niveau "+level()+" · "+state.xp+" XP · "+state.completed.length+"/"+CHAPTERS.length+" rencontres accomplies."+
+        (state.finished?" Voyage accompli : ton certificat t'attend dans le Sac.":"")
+      : "Le voyage n'a pas encore commencé. Première rencontre : Matsya, le Poisson qui sauva les Vedas, sur l'océan primordial.";
+    return {title:"Où tu en es",body:body,options:[
+      {label:state.started?"▶ Continuer ici":"▶ Commencer le voyage",run:continueHere},
+      {label:"Carte des chapitres",run:function(){setScreen("carte")}},
+      {label:"Journal de voyage",run:function(){setScreen("journal")}},
+      {label:"Sac du voyageur",run:function(){setScreen("sac")}}]};}
+  if(screen==="carte"){
+    var per=5,pages=Math.ceil(CHAPTERS.length/per);
+    mapPage=clamp(mapPage,0,pages-1);
+    var opts=[];
+    for(var i=mapPage*per;i<Math.min(CHAPTERS.length,(mapPage+1)*per);i++){
+      (function(idx){
+        var c=CHAPTERS[idx],done=state.completed.indexOf(idx)>=0;
+        var unlocked=idx<=unlockedMax()||done;
+        opts.push({label:c.numeral+" · "+c.name+(done?" ✓":unlocked?"":" · verrouillé"),
+          run:function(){if(unlocked)openChapter(idx);
+            else{vrMsg="Cette rencontre s'ouvrira quand les précédentes seront accomplies, dans l'ordre des âges.";afterChange();}}});
+      })(i);}
+    if(pages>1)opts.push({label:"Chapitres suivants ›",run:function(){mapPage=(mapPage+1)%pages;afterChange();}});
+    return {title:"Carte du monde védique",
+      body:"Les rencontres se débloquent dans l'ordre des âges. Revisiter un chapitre accompli ne fait jamais perdre ta progression.",
+      options:opts};}
+  if(screen==="journal"){
+    var next=CHAPTERS[unlockedMax()];
+    var last=state.journal.slice(-3).reverse();
+    return {title:"Journal de voyage",
+      body:"Prochain chapitre : "+next.numeral+" · "+next.name+" — "+next.title+".\n"+
+        (last.length?last.join("\n"):"Ton journal est encore vierge. La première page s'écrira sur l'océan primordial, avec Matsya."),
+      options:[{label:"▶ Continuer ici",run:continueHere},
+               {label:"Carte des chapitres",run:function(){setScreen("carte")}}]};}
+  if(screen==="sac"){
+    return {title:"Sac du voyageur",
+      body:"Niveau "+level()+" · "+state.xp+" XP · "+state.completed.length+"/"+CHAPTERS.length+" rencontres.\n"+
+        "Objets : "+(state.inventory.length?state.inventory.join(" · "):"aucun pour l'instant")+"\n"+
+        "Mantras : "+(state.mantras.length?state.mantras.join(" · "):"aucun pour l'instant"),
+      options:[{label:"▶ Continuer ici",run:continueHere},
+        {label:state.sound?"Couper les sons":"Activer les sons",run:function(){initAudio();setSound(!state.sound);afterChange();}},
+        {label:state.voice?"Couper la lecture vocale":"Activer la lecture vocale",run:function(){setVoice(!state.voice);afterChange();}}]};}
+  if(screen==="certificat"){
+    return {title:"Certificat de fin de voyage",
+      body:(state.name||"Voyageur")+" a traversé les dix rencontres du Voyage des Dix, de Matsya à Kalki, et a reçu la plume de paon au bord de la Yamuna, au son de la flûte de Krishna. Niveau "+level()+" · "+state.xp+" XP. (Sans valeur de diplôme, en toute simplicité.)",
+      options:[{label:"Revisiter les rencontres sur la carte",run:function(){setScreen("carte")}},
+               {label:"Retour à l'accueil du voyage",run:function(){setScreen("accueil")}}]};}
+  /* écran jeu, selon la phase */
+  if(state.phase==="dialogue"){
+    if(state.step<0)
+      return {title:ch.numeral+" · "+ch.name+" "+ch.symbol,body:ch.intro,
+        options:[{label:"Rencontrer "+ch.name,run:dialogueAdvance}]};
+    if(state.reply)
+      return {title:ch.name+" te répond",body:state.reply,
+        options:[{label:"Continuer le dialogue",run:dialogueAdvance}]};
+    var step=ch.dialogue[state.step];
+    return {title:ch.numeral+" · "+ch.name+" te parle",body:step?step.text:"",
+      options:(step?step.choices:[]).map(function(c,i){
+        return {label:c.label,run:function(){dialogueChoice(i)}};})};}
+  if(state.phase==="quete"){
+    var qopts=[];
+    if(state.markers<3)
+      qopts.push({label:"Recueillir : "+ch.quest.markers[state.markers],run:collectMarker});
+    if(state.sideDone.indexOf(state.chapter)<0)
+      qopts.push({label:"Quête secondaire : "+ch.quest.sideTitle,run:sideQuest});
+    if(state.markers>=3)
+      qopts.push({label:"Aller à la rencontre de l'ombre",run:goCombat});
+    return {title:ch.quest.title,
+      body:ch.quest.desc+" ("+state.markers+"/3 recueillis)"+
+        (state.reply?"\n"+state.reply:""),
+      options:qopts};}
+  if(state.phase==="combat"){
+    return {title:"Combat · "+ch.enemy.name,
+      body:(state.combatLog[state.combatLog.length-1]||ch.enemy.desc)+
+        "\nTes PV : "+Math.max(0,state.heroHp)+" / "+state.heroMax+
+        " · "+ch.enemy.name+" : "+Math.max(0,state.enemyHp)+" / "+ch.enemy.hp+
+        " · Prasadam : "+state.prasadam,
+      options:[
+        {label:"Attaque de lumière",run:function(){combatAction(0)}},
+        {label:state.mantraCd>0?"Mantra (recharge "+state.mantraCd+")":"Mantra sacré",
+         run:function(){combatAction(1)}},
+        {label:"Arc / chakra de lumière",run:function(){combatAction(2)}},
+        {label:"Défense + prasadam",run:function(){combatAction(3)}}]};}
+  if(state.phase==="enigme"){
+    if(state.riddleSolved)
+      return {title:ch.name+" sourit",body:state.riddleMsg||"",
+        options:[{label:"Recevoir la récompense",run:receiveReward}]};
+    var eopts=ch.riddle.options.map(function(o,i){
+      return {label:o,run:function(){riddleAnswer(i)}};});
+    eopts.push({label:"Indice de "+ch.name,run:riddleHint,hint:true});
+    return {title:"L'énigme de "+ch.name,
+      body:(state.riddleMsg?state.riddleMsg+"\n\n":"")+ch.riddle.question,
+      options:eopts};}
+  /* récompense */
+  return {title:"Récompense de "+ch.name,
+    body:ch.teaching+"\n\nObjet reçu : "+ch.reward.item+". Mantra : "+ch.reward.mantra+". Don : "+ch.reward.ability,
+    options:[{label:state.chapter>=CHAPTERS.length-1
+      ?"Voir mon certificat de fin de voyage"
+      :"Chapitre suivant : "+CHAPTERS[state.chapter+1].name,run:rewardNext}]};}
+
+/* ================================================================
+   ÉCRANS PLATS (souris / tactile) — miroir du panneau VR
+   ================================================================ */
+function setScreen(s){
+  if(s==="jeu"&&!state.started)startChapter(0);
+  screen=s;save();renderDOM(true);updatePanelTexture();
+  if(state.voice)speakPanel(false);}
+function syncTopbar(){
+  var ch=chapter();
+  $("chip-main").textContent=state.started
+    ? ch.numeral+" · "+ch.name+" · Niv. "+level()+" · "+state.xp+" XP"
+    : "Avatāra";
+  $("btn-sound-top").textContent="Son : "+(state.sound?"oui":"non");
+  $("btn-voice-top").textContent="Voix : "+(state.voice?"oui":"non");
+  var navs=document.querySelectorAll("#bottomnav button");
+  navs.forEach(function(b){
+    var cur=b.getAttribute("data-nav")===screen||
+      (b.getAttribute("data-nav")==="sac"&&screen==="certificat");
+    if(cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
+function gaugesHTML(){
+  return '<div class="gauges">'+Object.keys(GAUGE_LABELS).map(function(g){
+    return '<div class="gauge"><div class="gl">'+esc(GAUGE_LABELS[g])+'</div>'+
+      '<div class="gb"><div class="gf" style="width:'+Math.min(100,state.gauges[g]*4)+'%"></div></div>'+
+      '<div class="gv">'+state.gauges[g]+'</div></div>';}).join("")+"</div>";}
+function vrBlockHTML(){
+  return (vrMsg?'<p class="reply-box" role="status">'+esc(vrMsg)+"</p>":"")+
+    '<div id="diag" aria-label="Diagnostic WebXR"></div>';}
+function renderDOM(resetScroll){
+  var el=$("screen"),keep=el.scrollTop;
+  syncTopbar();
+  var ch=chapter(),html="";
+  if(screen==="accueil"){
+    html='<div class="wrap"><div class="scene-spacer small"></div>'+
+    '<div class="hero">'+
+    '<h1 class="serif">Avatāra</h1><p class="subtitle serif">Le Voyage des Dix</p>'+
+    '<p class="intro">Traverse l\u2019univers védique et rencontre les avatars de Krishna/Vishnu '+
+    'dans l\u2019ordre chronologique de la tradition : dialogue, quête, combat au tour par tour et '+
+    'énigme posée par l\u2019avatar lui-même, chapitre après chapitre, jusqu\u2019à la flûte de Vrindavan.</p></div>'+
+    '<section class="card"><h2 class="serif">Où tu en es</h2>'+
+    (state.started
+      ? '<p>Chapitre '+esc(ch.numeral)+' · '+esc(ch.name)+' — '+esc(ch.title)+'.<br>'+
+        'Étape : '+esc(PHASE_LABELS[state.phase])+'. Niveau '+level()+' · '+state.xp+' XP · '+
+        state.completed.length+'/'+CHAPTERS.length+' rencontres accomplies.'+
+        (state.finished?' Voyage accompli : ton certificat t\u2019attend dans le Sac.':'')+'</p>'
+      : '<p>Le voyage n\u2019a pas encore commencé. Première rencontre : Matsya, le Poisson qui '+
+        'sauva les Vedas, sur l\u2019océan primordial.</p>')+
+    '<button type="button" class="btn btn-main" data-act="continue">'+
+      (state.started?'▶ Continuer ici':'▶ Commencer le voyage')+'</button>'+
+    '<div class="btn-row">'+
+      '<button type="button" class="btn btn-teal" data-act="vr">Entrer en VR</button>'+
+      '<button type="button" class="btn btn-ghost" data-act="diag">Diagnostic WebXR</button></div>'+
+    '<p class="dim">Casque Meta Quest : ouvre ce jeu directement dans le navigateur du casque '+
+    '(version GitHub autonome, sans compte), puis « Entrer en VR » — vise les grands panneaux '+
+    'au rayon de l\u2019un ou l\u2019autre contrôleur et presse la gâchette. Joueur stationnaire, '+
+    'confort garanti. Sans casque, tout est jouable au tactile et à la souris, avec la même '+
+    'progression sauvegardée sur l\u2019appareil.</p>'+
+    vrBlockHTML()+
+    (saveNote?'<p class="dim small">'+esc(saveNote)+'</p>':'')+
+    '</section>'+
+    '<section class="card"><h2 class="serif">Les dix rencontres, dans l\u2019ordre</h2><ol class="chapter-list">'+
+    CHAPTERS.map(function(c,i){
+      var done=state.completed.indexOf(i)>=0;
+      return '<li><span aria-hidden="true">'+esc(c.symbol)+'</span>'+
+        '<span class="num serif">'+esc(c.numeral)+'</span>'+
+        '<span>'+esc(c.name)+' <span class="dim">— '+esc(c.title)+'</span>'+
+        (done?' <span class="done">✓ accompli</span>'
+          :(i===unlockedMax()&&state.started?' <span class="dim">· en cours</span>':''))+
+        '</span></li>';}).join("")+'</ol>'+
+    '<p class="dim">Ordre du Dashavatara selon la tradition gaudiya vaishnava (Balarāma en '+
+    'huitième, Krishna source de tous les avatars, rencontré en finale). Bouddha y est honoré '+
+    'comme avatar de la compassion ; Kalki est présenté comme prophétie à venir. Ce sont les '+
+    'récits de la tradition, racontés avec nos mots, références indiquées à chaque chapitre.</p></section>'+
+    '<section class="card"><h2 class="serif">Version GitHub autonome</h2>'+
+    '<p>Ce jeu tient en <strong>un seul fichier HTML</strong>, sans compte et sans aucune '+
+    'ressource externe. Il est fait pour être déposé sous le nom <strong>index.html</strong> '+
+    'dans le dossier <strong>avatara/</strong> du dépôt GitHub <strong>Yogeek08/Prana-quest</strong> '+
+    '(GitHub Pages), comme Prana Quest et Jardin de Krishna.</p>'+
+    '<button type="button" class="btn btn-ghost" data-act="export">Télécharger ce fichier HTML unique (index.html)</button>'+
+    '</section></div>';
+  }
+  else if(screen==="jeu"){
+    var p=currentPanel();
+    var phaseIdx=PHASE_ORDER.indexOf(state.phase);
+    html='<div class="wrap"><div class="scene-spacer"></div>'+
+    '<div class="game-head"><h2 class="serif">'+esc(ch.numeral)+' · '+esc(ch.name)+
+      ' <span class="sans">'+esc(ch.sanskrit)+'</span></h2>'+
+      '<p>'+esc(ch.place)+' · '+esc(ch.era)+'</p>'+
+      '<div class="tags"><span class="tag">'+esc(PHASE_LABELS[state.phase])+'</span>'+
+      '<span class="tag">Niveau '+level()+' · '+state.xp+' XP</span>'+
+      '<span class="tag">'+state.completed.length+'/'+CHAPTERS.length+' rencontres</span></div></div>'+
+    '<p class="scene-hint">Glisse pour regarder autour · VR : rayon + gâchette.</p>'+
+    '<section class="card" id="panel-card"><h3 class="serif" id="panel-title">'+esc(p.title)+'</h3>';
+    var bodyText=(screen==="jeu"&&state.phase==="combat")
+      ? p.body.split("\nTes PV")[0] : p.body;
+    html+='<p id="panel-body">'+esc(bodyText)+'</p>';
+    if(state.phase==="combat"){
+      html+='<div class="hp-row"><div class="hp-lab"><span>Tes PV</span><span>'+
+        Math.max(0,state.heroHp)+' / '+state.heroMax+'</span></div>'+
+        '<div class="hp-bar"><div class="hp-fill hp-hero" style="width:'+
+        clamp(state.heroHp/state.heroMax*100,0,100)+'%"></div></div></div>'+
+        '<div class="hp-row"><div class="hp-lab"><span>'+esc(ch.enemy.name)+'</span><span>'+
+        Math.max(0,state.enemyHp)+' / '+ch.enemy.hp+'</span></div>'+
+        '<div class="hp-bar"><div class="hp-fill hp-enemy" style="width:'+
+        clamp(state.enemyHp/ch.enemy.hp*100,0,100)+'%"></div></div></div>';}
+    html+='<div id="panel-options"'+
+      ((state.phase==="combat"||state.phase==="enigme")?' class="grid"':'')+'>'+
+      p.options.map(function(o,i){
+      return '<button type="button" class="opt'+(o.hint?' hint':'')+'" data-opt="'+i+'">'+
+        esc(o.label)+'</button>';}).join("")+'</div>';
+    if(state.phase==="combat"){
+      html+='<p class="dim small">Prasadam restant : '+state.prasadam+
+        ' · Toucher l\u2019ombre dans la scène = attaque de lumière.</p>';
+      if(state.combatLog.length>1)
+        html+='<ul class="combat-log">'+state.combatLog.slice(-3,-1).map(function(l){
+          return '<li>· '+esc(l)+'</li>';}).join("")+'</ul>';}
+    html+=gaugesHTML()+
+      '<div class="phases" aria-label="Progression du chapitre : étape '+(phaseIdx+1)+' sur 5">'+
+      PHASE_ORDER.map(function(ph,i){return '<i class="'+(i<=phaseIdx?'on':'')+'"></i>';}).join("")+'</div>'+
+      '<p class="dim small">Dialogue → Quête → Combat → Énigme → Récompense · '+
+      esc(saveNote||'Sauvegarde automatique sur cet appareil.')+'</p>'+
+      '<div class="btn-row">'+
+        '<button type="button" class="btn btn-teal" data-act="vr">Entrer en VR</button>'+
+        '<button type="button" class="btn btn-ghost" data-act="speak">Écouter le texte</button>'+
+        '<button type="button" class="btn btn-ghost" data-act="sound">'+
+          (state.sound?'Couper les sons':'Activer les sons')+'</button></div>'+
+      vrBlockHTML()+
+    '</section>'+
+    '<details class="card"><summary>Le récit et sa source</summary>'+
+      '<p>'+esc(ch.tradition)+'</p>'+
+      '<p class="dim">Référence : '+esc(ch.source)+'. Récit de la tradition, raconté avec nos mots.</p>'+
+    '</details></div>';
+  }
+  else if(screen==="carte"){
+    html='<div class="wrap"><div class="scene-spacer small"></div>'+
+    '<div class="game-head"><h2 class="serif">Carte du monde védique</h2>'+
+    '<p>Les rencontres se débloquent dans l\u2019ordre des âges. Tu peux revisiter un chapitre '+
+    'accompli sans jamais perdre ta progression.</p></div>'+
+    CHAPTERS.map(function(c,i){
+      var done=state.completed.indexOf(i)>=0;
+      var unlocked=i<=unlockedMax()||done;
+      var open=mapOpen===i;
+      var h='<section class="card map-item'+(unlocked?'':' locked')+'">'+
+        '<button type="button" class="map-head" data-map="'+i+'" aria-expanded="'+open+'">'+
+        '<span class="sym" aria-hidden="true">'+(unlocked?esc(c.symbol):'🔒')+'</span>'+
+        '<span class="mt"><span class="mn serif">'+esc(c.numeral)+' · '+esc(c.name)+'</span>'+
+        '<span class="md">'+esc(c.title)+' — '+esc(c.place)+'</span></span>'+
+        '<span class="st">'+(done?'✓ accompli':i===unlockedMax()?'· prochain':unlocked?'':'verrouillé')+'</span>'+
+        '</button>';
+      if(open){
+        h+='<p>'+(unlocked?esc(c.tradition)
+          :'Cette rencontre s\u2019ouvrira quand les précédentes seront accomplies, dans l\u2019ordre des âges.')+'</p>'+
+          '<p class="dim">'+esc(c.era)+' · '+esc(c.source)+'</p>';
+        if(unlocked)
+          h+='<button type="button" class="btn btn-main" data-open-chapter="'+i+'">'+
+            (i===state.chapter&&state.started
+              ?'Continuer le chapitre '+esc(c.numeral)+' depuis le début'
+              :done?'Revisiter '+esc(c.name):'Commencer la rencontre avec '+esc(c.name))+
+            '</button>';}
+      return h+'</section>';}).join("")+'</div>';
+  }
+  else if(screen==="journal"){
+    var next=CHAPTERS[unlockedMax()];
+    html='<div class="wrap"><div class="scene-spacer small"></div>'+
+    '<div class="game-head"><h2 class="serif">Journal de voyage</h2>'+
+    '<p>Prochain chapitre : '+esc(next.numeral)+' · '+esc(next.name)+' — '+esc(next.title)+'.</p></div>'+
+    (state.journal.length===0
+      ? '<section class="card"><p>Ton journal est encore vierge. La première page s\u2019écrira '+
+        'sur l\u2019océan primordial, avec Matsya.</p></section>'
+      : state.journal.slice().reverse().map(function(entry){
+          return '<section class="card journal-item">'+esc(entry)+'</section>';}).join(""))+
+    '<button type="button" class="btn btn-main" data-act="continue">▶ Continuer ici</button></div>';
+  }
+  else if(screen==="sac"){
+    html='<div class="wrap"><div class="scene-spacer small"></div>'+
+    '<div class="game-head"><h2 class="serif">Sac du voyageur</h2></div>'+
+    '<section class="card"><label for="hero-name">Ton nom de voyageur</label>'+
+    '<input type="text" id="hero-name" maxlength="40" value="'+esc(state.name)+'">'+
+    '<p>Niveau '+level()+' · '+state.xp+' XP · '+state.completed.length+'/'+CHAPTERS.length+
+    ' rencontres accomplies</p>'+gaugesHTML()+
+    (state.finished
+      ? '<button type="button" class="btn btn-main" data-act="certificat">Voir mon certificat de fin de voyage</button>'
+      : '')+
+    '</section>'+
+    '<section class="card"><h3 class="serif">Objets reçus des avatars</h3>'+
+    (state.inventory.length===0
+      ? '<p class="dim">Aucun objet pour l\u2019instant : la corne de Matsya t\u2019attend au premier chapitre.</p>'
+      : '<ul class="inv-list">'+state.inventory.map(function(it){
+          return '<li>✦ '+esc(it)+'</li>';}).join("")+'</ul>')+
+    '<h3 class="serif" style="margin-top:18px">Mantras appris</h3>'+
+    (state.mantras.length===0
+      ? '<p class="dim">Aucun mantra pour l\u2019instant.</p>'
+      : '<ul class="inv-list">'+state.mantras.map(function(m){
+          return '<li>🕉 '+esc(m)+'</li>';}).join("")+'</ul>')+
+    '</section>'+
+    '<section class="card"><h3 class="serif">Réglages du voyage</h3>'+
+    '<button type="button" class="btn btn-ghost" data-act="sound">'+
+      (state.sound?'Sons activés (bol, flûte, impacts) — toucher pour couper'
+                  :'Sons coupés — toucher pour activer')+'</button>'+
+    '<button type="button" class="btn btn-ghost" data-act="voice">'+
+      (state.voice?'Lecture vocale activée — toucher pour couper'
+                   :'Lecture vocale coupée — toucher pour activer')+'</button>'+
+    '<button type="button" class="btn btn-ghost" data-act="diag">Diagnostic WebXR / iframe</button>'+
+    vrBlockHTML()+
+    '<p class="dim">Ta progression est sauvegardée sur cet appareil (localStorage) et '+
+    'n\u2019est jamais réinitialisée automatiquement. Pour repartir de zéro, revisite les '+
+    'chapitres depuis la carte : rien ne se perd.</p>'+
+    '<button type="button" class="btn btn-ghost" data-act="export">Télécharger ce fichier HTML unique (index.html)</button>'+
+    '</section></div>';
+  }
+  else if(screen==="certificat"){
+    html='<div class="wrap"><div class="scene-spacer small"></div>'+
+    '<section class="card cert"><div class="big-sym" aria-hidden="true">🪈</div>'+
+    '<h2 class="serif">Certificat de fin de voyage</h2>'+
+    '<p>Il est attesté, en toute simplicité et sans valeur de diplôme, que</p>'+
+    '<p class="name serif">'+esc(state.name||"Voyageur")+'</p>'+
+    '<p>a traversé les dix rencontres du Voyage des Dix, de Matsya à Kalki, et a reçu la '+
+    'plume de paon au bord de la Yamuna, au son de la flûte de Krishna.</p>'+
+    '<div class="grid">'+Object.keys(GAUGE_LABELS).map(function(g){
+      return '<p>'+esc(GAUGE_LABELS[g])+' : <strong>'+state.gauges[g]+'</strong></p>';}).join("")+'</div>'+
+    '<p class="dim">Niveau '+level()+' · '+state.xp+' XP · '+state.inventory.length+
+    ' objets · '+state.mantras.length+' mantras</p>'+
+    '<p><em>« Dix formes, une seule présence : garde la note de la flûte dans ton cœur. »</em></p>'+
+    '</section>'+
+    '<button type="button" class="btn btn-main" data-act="carte">Revisiter les rencontres sur la carte</button>'+
+    '<button type="button" class="btn btn-ghost" data-act="accueil">Retour à l\u2019accueil du voyage</button></div>';
+  }
+  el.innerHTML=html;
+  el.scrollTop=resetScroll?0:keep;
+  if(screen==="jeu"&&!resetScroll){
+    var pc=$("panel-card"),opts=$("panel-options");
+    if(pc&&opts&&opts.getBoundingClientRect){
+      var excess=opts.getBoundingClientRect().bottom-(innerHeight-88);
+      if(excess>0){
+        var maxScroll=el.scrollTop+pc.getBoundingClientRect().top-Math.round(innerHeight*0.22);
+        el.scrollTop=Math.min(el.scrollTop+excess,Math.max(0,maxScroll));}}}
+  var nameInput=$("hero-name");
+  if(nameInput)nameInput.addEventListener("input",function(){
+    state.name=nameInput.value;save();});
+  refreshDiag();}
+
+/* ================================================================
+   MOTEUR WEBGL MAISON — matrices, shaders, géométries, particules
+   ================================================================ */
+function mIdent(){return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]}
+function mMul(a,b){var o=new Array(16);
+  for(var c=0;c<4;c++)for(var r=0;r<4;r++){
+    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}
+  return o;}
+function mPersp(fovy,asp,n,f){var t=1/Math.tan(fovy/2),o=new Array(16).fill(0);
+  o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
+function mLook(e,c,up){
+  var zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
+  var xx=up[1]*zz-up[2]*zy,xy=up[2]*zx-up[0]*zz,xz=up[0]*zy-up[1]*zx;
+  l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;
+  var yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+    -(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1];}
+function mTRS(px,py,pz,rx,ry,rz,sx,sy,sz){
+  var cx=Math.cos(rx),sx2=Math.sin(rx),cy=Math.cos(ry),sy2=Math.sin(ry),
+      cz=Math.cos(rz),sz2=Math.sin(rz);
+  var Rx=[1,0,0,0, 0,cx,sx2,0, 0,-sx2,cx,0, 0,0,0,1];
+  var Ry=[cy,0,-sy2,0, 0,1,0,0, sy2,0,cy,0, 0,0,0,1];
+  var Rz=[cz,sz2,0,0, -sz2,cz,0,0, 0,0,1,0, 0,0,0,1];
+  var m=mMul(Ry,mMul(Rx,Rz));
+  m[0]*=sx;m[1]*=sx;m[2]*=sx; m[4]*=sy;m[5]*=sy;m[6]*=sy; m[8]*=sz;m[9]*=sz;m[10]*=sz;
+  m[12]=px;m[13]=py;m[14]=pz;return m;}
+function mInvRigid(m){
+  var o=mIdent();
+  o[0]=m[0];o[1]=m[4];o[2]=m[8]; o[4]=m[1];o[5]=m[5];o[6]=m[9]; o[8]=m[2];o[9]=m[6];o[10]=m[10];
+  var x=m[12],y=m[13],z=m[14];
+  o[12]=-(o[0]*x+o[4]*y+o[8]*z);o[13]=-(o[1]*x+o[5]*y+o[9]*z);o[14]=-(o[2]*x+o[6]*y+o[10]*z);
+  return o;}
+function xform(m,p){return [
+  m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],
+  m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],
+  m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];}
+function xdir(m,p){var v=[
+  m[0]*p[0]+m[4]*p[1]+m[8]*p[2],
+  m[1]*p[0]+m[5]*p[1]+m[9]*p[2],
+  m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+  var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
+function vadd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+function vscale(a,s){return [a[0]*s,a[1]*s,a[2]*s]}
+function vlen(a){return Math.hypot(a[0],a[1],a[2])}
+function vnorm(a){var l=vlen(a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
+function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function hex(c){return [parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255]}
+function mixc(a,b,t){return [lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)]}
+
+var canvas=$("gl");
+var gl=canvas.getContext("webgl2",{antialias:true,alpha:false})||
+       canvas.getContext("webgl",{antialias:true,alpha:false});
+if(gl&&gl.getExtension)gl.getExtension("OES_element_index_uint");
+if(!gl){$("errbox").style.display="block";
+  $("errbox").textContent="WebGL n'est pas disponible sur cet appareil : la scène 3D ne peut pas s'afficher, mais les textes et choix restent accessibles.";}
+var VS=[
+"attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute vec2 aUv;",
+"uniform mat4 uMVP;uniform mat4 uModel;",
+"varying vec3 vNor;varying vec3 vCol;varying vec2 vUv;varying vec3 vWorld;",
+"void main(){vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;",
+"vNor=normalize(mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor);",
+"vCol=aCol;vUv=aUv;gl_Position=uMVP*vec4(aPos,1.0);}"].join("\n");
+var FS=[
+"precision mediump float;",
+"varying vec3 vNor;varying vec3 vCol;varying vec2 vUv;varying vec3 vWorld;",
+"uniform vec3 uColor;uniform float uEmissive;uniform float uAlpha;uniform float uUnlit;",
+"uniform float uUseTex;uniform sampler2D uTex;uniform vec3 uCam;uniform vec3 uFog;",
+"void main(){",
+"vec3 base=vCol*uColor;",
+"if(uUseTex>0.5){vec4 t=texture2D(uTex,vUv);base=t.rgb;if(t.a<0.03)discard;}",
+"vec3 n=normalize(vNor);",
+"vec3 sunDir=normalize(vec3(-0.45,0.42,-0.8));",
+"float diff=max(dot(n,sunDir),0.0);",
+"float hemi=0.5+0.5*n.y;",
+"vec3 amb=mix(vec3(0.17,0.16,0.33),vec3(0.44,0.42,0.60),hemi);",
+"vec3 sun=vec3(1.0,0.66,0.40)*diff*0.62;",
+"vec3 viewDir=normalize(uCam-vWorld);",
+"vec3 hv=normalize(sunDir+viewDir);",
+"float spec=pow(max(dot(n,hv),0.0),42.0)*0.26;",
+"vec3 col=base*(amb+sun)+spec*vec3(1.0,0.85,0.65)+base*uEmissive;",
+"col=mix(col,base*1.02+base*uEmissive,uUnlit);",
+"float dist=length(uCam-vWorld);",
+"float fog=1.0-exp(-dist*0.012);",
+"col=mix(col,uFog,clamp(fog,0.0,0.85)*(1.0-uUnlit*0.6));",
+"gl_FragColor=vec4(col,uAlpha);}"].join("\n");
+var PVS=[
+"attribute vec3 aPos;attribute vec4 aCol;attribute float aSize;",
+"uniform mat4 uVP;uniform float uPointScale;varying vec4 vCol;",
+"void main(){vCol=aCol;vec4 mv=uVP*vec4(aPos,1.0);",
+"if(mv.w<0.15){gl_Position=vec4(3.0,3.0,3.0,1.0);gl_PointSize=1.0;}",
+"else{gl_Position=mv;gl_PointSize=clamp(aSize*uPointScale/mv.w,1.0,240.0);}}"].join("\n");
+var PFS=[
+"precision mediump float;varying vec4 vCol;",
+"void main(){vec2 d=gl_PointCoord-vec2(0.5);float r=length(d)*2.0;",
+"float a=smoothstep(1.0,0.05,r)*vCol.a;if(a<0.004)discard;",
+"gl_FragColor=vec4(vCol.rgb,a);}"].join("\n");
+function shader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s;}
+function program(vs,fs){var p=gl.createProgram();
+  gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));
+  gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(p);return p;}
+var prog=gl?program(VS,FS):null, pprog=gl?program(PVS,PFS):null;
+var U={},PU={},A={},PA={};
+if(gl){
+  ["uMVP","uModel","uColor","uEmissive","uAlpha","uUnlit","uUseTex","uTex","uCam","uFog"]
+    .forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+  ["uVP","uPointScale"].forEach(function(n){PU[n]=gl.getUniformLocation(pprog,n);});
+  A={aPos:gl.getAttribLocation(prog,"aPos"),aNor:gl.getAttribLocation(prog,"aNor"),
+     aCol:gl.getAttribLocation(prog,"aCol"),aUv:gl.getAttribLocation(prog,"aUv")};
+  PA={aPos:gl.getAttribLocation(pprog,"aPos"),aCol:gl.getAttribLocation(pprog,"aCol"),
+      aSize:gl.getAttribLocation(pprog,"aSize")};}
+
+/* Géométries de base (unité, centrées) */
+function geoBox(){var p=[],n=[],uv=[],idx=[];
+  var faces=[[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]],
+             [[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],
+             [[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]]];
+  faces.forEach(function(f,fi){var base=fi*4;
+    [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]].forEach(function(c){
+      p.push(f[0][0]*0.5+f[1][0]*c[0]+f[2][0]*c[1],
+             f[0][1]*0.5+f[1][1]*c[0]+f[2][1]*c[1],
+             f[0][2]*0.5+f[1][2]*c[0]+f[2][2]*c[1]);
+      n.push(f[0][0],f[0][1],f[0][2]);uv.push(c[0]+0.5,c[1]+0.5);});
+    idx.push(base,base+1,base+2,base,base+2,base+3);});
+  return {p:p,n:n,uv:uv,idx:idx};}
+function geoSphere(seg,ring){seg=seg||18;ring=ring||12;var p=[],n=[],uv=[],idx=[];
+  for(var j=0;j<=ring;j++){var phi=j/ring*Math.PI;
+    for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+      var x=Math.sin(phi)*Math.cos(th),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(th);
+      p.push(x*0.5,y*0.5,z*0.5);n.push(x,y,z);uv.push(i/seg,1-j/ring);}}
+  for(var j2=0;j2<ring;j2++)for(var i2=0;i2<seg;i2++){
+    var a=j2*(seg+1)+i2,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  return {p:p,n:n,uv:uv,idx:idx};}
+function geoCyl(seg,topR){seg=seg||14;topR=(topR===undefined?0.5:topR);
+  var p=[],n=[],uv=[],idx=[];
+  for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
+    p.push(c*0.5,-0.5,s*0.5);n.push(c,0,s);uv.push(i/seg,0);
+    p.push(c*topR,0.5,s*topR);n.push(c,0,s);uv.push(i/seg,1);}
+  for(var i2=0;i2<seg;i2++){var a=i2*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  var base=p.length/3;p.push(0,0.5,0);n.push(0,1,0);uv.push(0.5,0.5);
+  for(var i3=0;i3<seg;i3++){var th3=i3/seg*Math.PI*2,th4=(i3+1)/seg*Math.PI*2;
+    var b2=p.length/3;
+    p.push(Math.cos(th3)*topR,0.5,Math.sin(th3)*topR);n.push(0,1,0);uv.push(0,0);
+    p.push(Math.cos(th4)*topR,0.5,Math.sin(th4)*topR);n.push(0,1,0);uv.push(1,0);
+    idx.push(base,b2+1,b2);}
+  return {p:p,n:n,uv:uv,idx:idx};}
+function geoCone(seg){return geoCyl(seg||14,0.001)}
+function geoTorus(seg,tubeSeg,R,r){seg=seg||28;tubeSeg=tubeSeg||10;R=R||0.38;r=r||0.12;
+  var p=[],n=[],uv=[],idx=[];
+  for(var j=0;j<=tubeSeg;j++){var phi=j/tubeSeg*Math.PI*2;
+    for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+      var cx=Math.cos(th)*R,cy=Math.sin(th)*R;
+      var nx=Math.cos(th)*Math.cos(phi),ny=Math.sin(th)*Math.cos(phi),nz=Math.sin(phi);
+      p.push(cx+nx*r,cy+ny*r,nz*r);n.push(nx,ny,nz);uv.push(i/seg,j/tubeSeg);}}
+  for(var j2=0;j2<tubeSeg;j2++)for(var i2=0;i2<seg;i2++){
+    var a=j2*(seg+1)+i2,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  return {p:p,n:n,uv:uv,idx:idx};}
+function geoDisc(seg){seg=seg||36;var p=[0,0,0],n=[0,0,1],uv=[0.5,0.5],idx=[];
+  for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+    p.push(Math.cos(th)*0.5,Math.sin(th)*0.5,0);n.push(0,0,1);
+    uv.push(Math.cos(th)*0.5+0.5,Math.sin(th)*0.5+0.5);}
+  for(var i2=1;i2<=seg;i2++)idx.push(0,i2,i2+1);
+  return {p:p,n:n,uv:uv,idx:idx};}
+function geoPlane(){return {p:[-0.5,-0.5,0, 0.5,-0.5,0, 0.5,0.5,0, -0.5,0.5,0],
+  n:[0,0,1,0,0,1,0,0,1,0,0,1],uv:[0,0,1,0,1,1,0,1],idx:[0,1,2,0,2,3]};}
+var G={box:geoBox(),sphere:geoSphere(18,12),sphereLo:geoSphere(12,8),
+  cyl:geoCyl(14),cyl6:geoCyl(6),cone:geoCone(14),cone6:geoCone(6),
+  torus:geoTorus(30,10,0.40,0.10),torusThin:geoTorus(36,8,0.46,0.04),
+  torusHair:geoTorus(48,6,0.49,0.012),
+  disc:geoDisc(40),plane:geoPlane()};
+function makeMesh(p,n,c,uv,idx){
+  function buf(data){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b;}
+  var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+  return {pb:buf(p),nb:buf(n),cb:buf(c),ub:buf(uv),ib:ib,count:idx.length};}
+function unitMesh(geo){var c=[];for(var i=0;i<geo.p.length/3;i++)c.push(1,1,1);
+  return makeMesh(geo.p,geo.n,c,geo.uv,geo.idx);}
+var M={};
+if(gl){for(var k in G)M[k]=unitMesh(G[k]);}
+function Builder(){this.p=[];this.n=[];this.c=[];this.uv=[];this.idx=[];}
+Builder.prototype.add=function(geo,m,color){
+  var base=this.p.length/3,col=typeof color==="string"?hex(color):color;
+  for(var i=0;i<geo.p.length;i+=3){
+    var wp=xform(m,[geo.p[i],geo.p[i+1],geo.p[i+2]]);
+    var wn=xdir(m,[geo.n[i],geo.n[i+1],geo.n[i+2]]);
+    this.p.push(wp[0],wp[1],wp[2]);this.n.push(wn[0],wn[1],wn[2]);
+    this.c.push(col[0],col[1],col[2]);
+    var vi=i/3;this.uv.push(geo.uv[vi*2],geo.uv[vi*2+1]);}
+  for(var j=0;j<geo.idx.length;j++)this.idx.push(geo.idx[j]+base);};
+Builder.prototype.mesh=function(){return makeMesh(this.p,this.n,this.c,this.uv,this.idx);};
+
+var curVP=mIdent(),camPos=[0,1.7,0],fogColor=[0.10,0.11,0.28];
+function drawMesh(mesh,model,color,opts){
+  if(!gl||!mesh)return;
+  opts=opts||{};
+  gl.uniformMatrix4fv(U.uMVP,false,mMul(curVP,model));
+  gl.uniformMatrix4fv(U.uModel,false,model);
+  var col=typeof color==="string"?hex(color):(color||[1,1,1]);
+  gl.uniform3f(U.uColor,col[0],col[1],col[2]);
+  gl.uniform1f(U.uEmissive,opts.emissive||0);
+  gl.uniform1f(U.uAlpha,opts.alpha===undefined?1:opts.alpha);
+  gl.uniform1f(U.uUnlit,opts.unlit?1:0);
+  gl.uniform1f(U.uUseTex,opts.tex?1:0);
+  gl.uniform3f(U.uCam,camPos[0],camPos[1],camPos[2]);
+  gl.uniform3f(U.uFog,fogColor[0],fogColor[1],fogColor[2]);
+  if(opts.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,opts.tex);
+    gl.uniform1i(U.uTex,0);}
+  function attr(loc,buf,size){gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);}
+  attr(A.aPos,mesh.pb,3);attr(A.aNor,mesh.nb,3);attr(A.aCol,mesh.cb,3);attr(A.aUv,mesh.ub,2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);
+  if(opts.alpha!==undefined&&opts.alpha<1){gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+  if(opts.additive){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);}
+  if(opts.back)gl.cullFace(gl.FRONT);else gl.cullFace(gl.BACK);
+  if(opts.double)gl.disable(gl.CULL_FACE);else gl.enable(gl.CULL_FACE);
+  gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);}
+function part(geo,x,y,z,rx,ry,rz,sx,sy,sz,color,opts){
+  drawMesh(M[geo],mTRS(x,y,z,rx||0,ry||0,rz||0,sx,sy,sz),color,opts);}
+function tube(a,b,r,color,opts){
+  var d=vsub(b,a),len=vlen(d);if(len<0.0001)return;
+  var mid=vscale(vadd(a,b),0.5),dir=vscale(d,1/len);
+  var up=Math.abs(dir[1])>0.92?[1,0,0]:[0,1,0];
+  var x=vnorm(vcross(up,dir)),z=vcross(dir,x);
+  var m=[x[0]*r*2,x[1]*r*2,x[2]*r*2,0, dir[0]*len,dir[1]*len,dir[2]*len,0,
+         z[0]*r*2,z[1]*r*2,z[2]*r*2,0, mid[0],mid[1],mid[2],1];
+  drawMesh(M.cyl,m,color,opts);}
+
+/* Particules */
+var PMAX=1200,parts=[];
+var pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*4),pSize=new Float32Array(PMAX);
+var pBufPos=gl?gl.createBuffer():null,pBufCol=gl?gl.createBuffer():null,pBufSize=gl?gl.createBuffer():null;
+function spawnP(pos,vel,life,color,size,grav,drag){
+  if(parts.length>=PMAX)parts.shift();
+  parts.push({p:pos.slice(),v:vel.slice(),life:life,max:life,c:color,size:size,
+    grav:grav||0,drag:drag||0});}
+function burstAt(pos,color,n){
+  if(REDUCED)n=Math.ceil(n/3);
+  for(var i=0;i<n;i++){var th=rand(0,Math.PI*2),ph=rand(-0.5,1.1),s=rand(0.4,1.4);
+    spawnP(pos,[Math.cos(th)*Math.cos(ph)*s,Math.sin(ph)*s+0.5,Math.sin(th)*Math.cos(ph)*s],
+      rand(0.7,1.4),color,rand(0.05,0.11),-0.5,1.3);}}
+function updateParts(dt){
+  for(var i=parts.length-1;i>=0;i--){var q=parts[i];q.life-=dt;
+    if(q.life<=0){parts.splice(i,1);continue;}
+    q.v[1]+=q.grav*dt;
+    var dr=Math.max(0,1-q.drag*dt);q.v=vscale(q.v,dr);
+    q.p=vadd(q.p,vscale(q.v,dt));}}
+function drawPoints(list,vp){
+  if(!gl)return;
+  var n=Math.min(list.length,PMAX);if(!n)return;
+  for(var i=0;i<n;i++){var q=list[i];
+    pPos[i*3]=q.p[0];pPos[i*3+1]=q.p[1];pPos[i*3+2]=q.p[2];
+    pCol[i*4]=q.c[0];pCol[i*4+1]=q.c[1];pCol[i*4+2]=q.c[2];pCol[i*4+3]=q.c[3];
+    pSize[i]=q.size;}
+  gl.useProgram(pprog);
+  gl.uniformMatrix4fv(PU.uVP,false,vp);
+  gl.uniform1f(PU.uPointScale,gl.getParameter(gl.VIEWPORT)[3]*0.62);
+  function attr(loc,buf,data,size){gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);}
+  attr(PA.aPos,pBufPos,pPos.subarray(0,n*3),3);
+  attr(PA.aCol,pBufCol,pCol.subarray(0,n*4),4);
+  attr(PA.aSize,pBufSize,pSize.subarray(0,n),1);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+  gl.disable(gl.DEPTH_TEST);
+  gl.drawArrays(gl.POINTS,0,n);
+  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+  gl.useProgram(prog);}
+function drawParticles(vp){
+  drawPoints(parts.map(function(q){
+    return {p:q.p,c:[q.c[0],q.c[1],q.c[2],clamp(q.life/q.max,0,1)*0.9],size:q.size};}),vp);}
+
+/* ================================================================
+   SCÈNE 3D — un décor et une forme par chapitre, joueur stationnaire
+   Avatar à gauche, ombre à droite, orbes de quête en arc,
+   grand panneau lisible au centre (en VR).
+   ================================================================ */
+var sceneChapter=-1, staticMesh=null, skyMesh=null, stars=[], fireflies=[];
+function avatarPos(){return [-1.85,1.35,-5.4];}
+function enemyPos(){return [1.85,1.25,-5.4];}
+function markerPos(i){
+  var xs=[-1.05,0,1.05];
+  return [xs[i],2.55+(i===1?0.20:0),-4.9];}
+function seeded(seed){var s=seed*9973+12345;
+  return function(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};}
+function buildScene(){
+  if(!gl)return;
+  var ch=chapter(),pal=ch.palette,rnd=seeded(state.chapter+3);
+  fogColor=mixc(hex(pal.fog),[0.05,0.05,0.14],0.35);
+  /* ciel en dégradé aux couleurs du chapitre */
+  var geo=geoSphere(28,18),cols=[];
+  var top=hex(pal.sky),mid=hex(pal.fog),low=mixc(hex(pal.accent),hex(pal.fog),0.55),
+      bot=mixc(hex(pal.ground),[0,0,0],0.4);
+  for(var i=0;i<geo.p.length;i+=3){var y=geo.p[i+1]*2,col;
+    if(y>0.25)col=mixc(mid,top,ease((y-0.25)/0.75));
+    else if(y>-0.06)col=mixc(low,mid,ease((y+0.06)/0.31));
+    else col=bot;
+    cols.push(col[0],col[1],col[2]);}
+  skyMesh=makeMesh(geo.p,geo.n,cols,geo.uv,geo.idx);
+  /* étoiles et lucioles */
+  stars=[];for(var s=0;s<260;s++){
+    var th=rnd()*Math.PI*2,ph=Math.acos(rnd()*0.95);
+    stars.push({p:[Math.sin(ph)*Math.cos(th)*70,Math.cos(ph)*70+2,Math.sin(ph)*Math.sin(th)*70-18],
+      c:[1,0.95,0.85,0.35+rnd()*0.6],size:0.10+rnd()*0.16,phase:rnd()*6.28});}
+  fireflies=[];for(var f=0;f<70;f++){
+    fireflies.push({p:[(rnd()-0.5)*17,0.4+rnd()*3.1,-2-rnd()*13],
+      phase:rnd()*6.28,sp:0.4+rnd()*0.9});}
+  /* décor statique selon le biome */
+  var b=new Builder();
+  var ground=pal.ground,accent=pal.accent;
+  b.add(G.disc,mTRS(0,0,-9,-Math.PI/2,0,0,64,64,1),ground);
+  b.add(G.disc,mTRS(0,0.02,-5.2,-Math.PI/2,0,0,9.4,9.4,1),
+        mixc(hex(ground),hex(accent),0.16));
+  b.add(G.torusHair,mTRS(0,0.05,-5.2,Math.PI/2,0,0,8.2,8.2,8.2),accent);
+  b.add(G.torusHair,mTRS(-1.85,0.06,-5.4,Math.PI/2,0,0,2.5,2.5,2.5),pal.avatar);
+  b.add(G.torusHair,mTRS(1.85,0.06,-5.4,Math.PI/2,0,0,2.5,2.5,2.5),"#8e3a5c");
+  var j,x,z,h;
+  function tree(tx,tz,sc,leaf,trunk){
+    b.add(G.cyl,mTRS(tx,0.75*sc,tz,0,0,0,0.34*sc,1.5*sc,0.34*sc),trunk||"#4a3527");
+    b.add(G.sphere,mTRS(tx,1.95*sc,tz,0,0,0,1.9*sc,1.7*sc,1.9*sc),leaf);
+    b.add(G.sphere,mTRS(tx+0.55*sc,1.55*sc,tz+0.2,0,0,0,1.25*sc,1.15*sc,1.25*sc),leaf);
+    b.add(G.sphere,mTRS(tx-0.55*sc,1.6*sc,tz-0.15,0,0,0,1.2*sc,1.1*sc,1.2*sc),leaf);}
+  function pillar(px,pz,ph,col){
+    b.add(G.box,mTRS(px,0.18,pz,0,0,0,0.72,0.36,0.72),col);
+    b.add(G.cyl,mTRS(px,ph/2+0.3,pz,0,0,0,0.52,ph,0.52),col);
+    b.add(G.box,mTRS(px,ph+0.48,pz,0,0,0,0.8,0.36,0.8),col);}
+  function lamp(lx,lz){
+    b.add(G.cyl,mTRS(lx,0.55,lz,0,0,0,0.09,1.1,0.09),"#5a4632");
+    b.add(G.sphereLo,mTRS(lx,1.20,lz,0,0,0,0.24,0.29,0.24),"#ffd9a0");}
+  function hills(col){
+    for(j=0;j<7;j++){x=-26+j*8.5+(rnd()-0.5)*3;h=4.5+rnd()*5;
+      b.add(G.sphere,mTRS(x,-h*0.22,-26-rnd()*7,0,rnd()*3,0,13+rnd()*7,h*1.5,10),col);}}
+  var biome=ch.biome;
+  if(biome==="ocean"||biome==="montagne"||biome==="terre"){
+    for(j=0;j<9;j++) /* anneaux d'ondes sur les eaux */
+      b.add(G.torusHair,mTRS((rnd()-0.5)*20,0.05,-6-rnd()*13,Math.PI/2,0,0,
+        2.5+rnd()*4.5,2.5+rnd()*4.5,1),mixc(hex(accent),[1,1,1],0.25));
+    hills(mixc(hex(pal.fog),[0,0,0],0.25));
+    if(biome==="montagne")
+      b.add(G.cone,mTRS(0,4.4,-19,0,0.4,0,10,9.5,10),"#5a6a9e");
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+  }else if(biome==="palais"){
+    for(j=0;j<6;j++){pillar(-7.5+j*3,-9.5,4.6,"#8a6a58");}
+    pillar(-4.6,-5.6,4.2,"#9a7a62");pillar(4.6,-5.6,4.2,"#9a7a62");
+    b.add(G.box,mTRS(0,5.35,-9.5,0,0,0,17,0.55,1.1),"#7a5540");
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);lamp(0,-8.6);
+  }else if(biome==="marches"){
+    for(j=0;j<5;j++)
+      b.add(G.box,mTRS(0,0.22+j*0.44,-8.6-j*1.15,0,0,0,9.5-j*0.9,0.44,1.25),
+            mixc(hex(ground),[1,0.92,0.75],0.10+j*0.05));
+    pillar(-4.8,-6.4,3.6,"#a8906a");pillar(4.8,-6.4,3.6,"#a8906a");
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+    hills(mixc(hex(pal.fog),[0,0,0],0.2));
+  }else if(biome==="pont"){
+    for(j=0;j<8;j++) /* pierres du pont vers Lanka */
+      b.add(G.box,mTRS((rnd()-0.5)*0.7,0.16,-6.4-j*1.55,0,(rnd()-0.5)*0.16,0,
+        2.3,0.34,1.35),mixc(hex("#8a94a8"),hex(accent),0.12));
+    for(j=0;j<7;j++)
+      b.add(G.torusHair,mTRS((rnd()-0.5)*18,0.05,-6-rnd()*12,Math.PI/2,0,0,
+        2.5+rnd()*4,2.5+rnd()*4,1),mixc(hex(accent),[1,1,1],0.3));
+    hills(mixc(hex(pal.fog),[0,0,0],0.3));
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+  }else if(biome==="champ"){
+    for(j=0;j<26;j++){x=(rnd()-0.5)*20;z=-6-rnd()*11;
+      b.add(G.cone6,mTRS(x,0.42,z,0,rnd()*3,(rnd()-0.5)*0.25,0.34,0.9,0.34),
+            j%3?"#c9a24d":"#8aa84d");}
+    tree(-6.4,-8.5,1.25,"#2e5c3a");tree(6.6,-9.5,1.4,"#2e5c3a");tree(0,-14,1.7,"#27543a");
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+  }else if(biome==="aube"){
+    hills(mixc(hex(pal.fog),hex(accent),0.22));
+    for(j=0;j<5;j++){x=-11+j*5.5;
+      b.add(G.cyl,mTRS(x,0.5,-10.5,0,0,0,0.12,1.0,0.12),"#5a4632");
+      b.add(G.cone,mTRS(x,1.35,-10.5,0,0,0,0.62,0.95,0.62),"#ffb37a");}
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+  }else{ /* foret, bodhi, vrindavan */
+    tree(-6.2,-7.5,1.35,"#1f4a34");tree(6.4,-8,1.5,"#1f4a34");
+    tree(-8.6,-12,1.8,"#1a4030");tree(8.8,-12.5,1.9,"#1a4030");
+    tree(0,-15.5,2.15,biome==="bodhi"?"#2e6b45":"#245c40");
+    for(j=0;j<16;j++){x=(rnd()-0.5)*15;z=-5.5-rnd()*8;
+      b.add(G.sphereLo,mTRS(x,0.16,z,0,0,0,0.34,0.24,0.34),
+            j%4===0?"#e88ab0":j%4===1?"#f2c14e":"#2e7a52");}
+    if(biome==="vrindavan"||biome==="bodhi")
+      for(j=0;j<6;j++)
+        b.add(G.disc,mTRS((rnd()-0.5)*13,0.06,-7.5-rnd()*6,-Math.PI/2,0,0,1.5,1.5,1),
+              "#2e8a6b");
+    lamp(-3.9,-4.7);lamp(3.9,-4.7);
+  }
+  staticMesh=b.mesh();
+  sceneChapter=state.chapter;}
+
+/* Forme humaine stylisée, mains selon la pose */
+function drawHumanoid(x,z,sc,skin,cloth,accentCol,t,pose,dy){
+  var bob=REDUCED?0:Math.sin(t*1.4)*0.035;
+  var y0=bob+(dy||0);
+  if(pose==="seated"){
+    part("torus",x,0.30+y0,z,Math.PI/2,0,0,1.55*sc,1.55*sc,0.75*sc,cloth);
+    part("sphere",x,0.92*sc+y0,z,0,0,0,0.78*sc,1.05*sc,0.55*sc,cloth,{emissive:0.12});
+    part("sphere",x,1.62*sc+y0,z,0,0,0,0.52*sc,0.58*sc,0.52*sc,skin,{emissive:0.15});
+    part("sphereLo",x,1.95*sc+y0,z,0,0,0,0.24*sc,0.24*sc,0.24*sc,skin);
+    tube([x-0.36*sc,1.15*sc+y0,z+0.08],[x-0.14*sc,0.58*sc+y0,z+0.38*sc],0.085*sc,skin);
+    tube([x+0.36*sc,1.15*sc+y0,z+0.08],[x+0.14*sc,0.58*sc+y0,z+0.38*sc],0.085*sc,skin);
+    part("torusThin",x,1.66*sc+y0,z-0.16,0,0,0,1.05*sc,1.05*sc,1.05*sc,accentCol,
+      {emissive:0.85,alpha:0.9,additive:true,double:true});
+    return;}
+  /* jambes et dhoti */
+  tube([x-0.17*sc,0.95*sc+y0,z],[x-0.20*sc,0.06,z+0.03],0.115*sc,cloth);
+  tube([x+0.17*sc,0.95*sc+y0,z],[x+0.20*sc,0.06,z+0.03],0.115*sc,cloth);
+  part("cone",x,0.98*sc+y0,z,Math.PI,0,0,0.86*sc,0.85*sc,0.62*sc,cloth,{emissive:0.10});
+  /* torse, écharpe, tête */
+  part("sphere",x,1.52*sc+y0,z,0,0,0,0.80*sc,1.02*sc,0.56*sc,skin,{emissive:0.14});
+  part("torusThin",x,1.52*sc+y0,z+0.10,0.5,0,0.65,0.95*sc,0.95*sc,0.95*sc,accentCol,
+    {emissive:0.35});
+  part("sphere",x,2.22*sc+y0,z,0,0,0,0.54*sc,0.60*sc,0.54*sc,skin,{emissive:0.16});
+  part("sphereLo",x,2.52*sc+y0,z-0.03,0,0,0,0.30*sc,0.30*sc,0.30*sc,"#241a2e");
+  /* auréole */
+  part("torusThin",x,2.24*sc+y0,z-0.20,0,0,t*0.15,1.15*sc,1.15*sc,1.15*sc,accentCol,
+    {emissive:0.9,alpha:0.85,additive:true,double:true});
+  part("disc",x,2.24*sc+y0,z-0.22,0,0,0,1.55*sc,1.55*sc,1,accentCol,
+    {emissive:0.5,alpha:0.16,additive:true,double:true});
+  /* bras selon la pose : [main gauche, main droite] en coordonnées locales */
+  var hands={
+    blessing:[[-0.52,1.15,0.30],[0.50,1.95,0.34]],
+    flute:[[-0.16,2.08,0.42],[0.20,2.12,0.42]],
+    bow:[[-0.72,1.72,0.36],[0.30,1.66,0.30]],
+    plough:[[-0.45,1.30,0.34],[0.55,1.85,0.10]],
+    axe:[[-0.50,1.20,0.28],[0.48,1.35,0.30]],
+    parasol:[[-0.50,1.18,0.30],[0.42,1.90,0.26]],
+    sword:[[-0.52,1.15,0.30],[0.62,2.05,0.30]],
+    open:[[-0.66,1.45,0.34],[0.66,1.45,0.34]]
+  }[pose]||[[-0.52,1.15,0.30],[0.52,1.15,0.30]];
+  tube([x-0.38*sc,1.82*sc+y0,z+0.05],
+       [x+hands[0][0]*sc,hands[0][1]*sc+y0,z+hands[0][2]*sc],0.095*sc,skin);
+  tube([x+0.38*sc,1.82*sc+y0,z+0.05],
+       [x+hands[1][0]*sc,hands[1][1]*sc+y0,z+hands[1][2]*sc],0.095*sc,skin);
+  part("sphereLo",x+hands[0][0]*sc,hands[0][1]*sc+y0,z+hands[0][2]*sc,0,0,0,
+    0.17*sc,0.17*sc,0.17*sc,skin);
+  part("sphereLo",x+hands[1][0]*sc,hands[1][1]*sc+y0,z+hands[1][2]*sc,0,0,0,
+    0.17*sc,0.17*sc,0.17*sc,skin);}
+
+function drawAvatar(t){
+  var ch=chapter(),pal=ch.palette;
+  var x=-1.85,z=-5.4;
+  var bob=REDUCED?0:Math.sin(t*1.4)*0.045;
+  var glow={emissive:0.20};
+  switch(ch.id){
+    case "matsya": /* poisson d'or, corne de lumière */
+      part("sphere",x,1.68+bob,z,0,0.35,0.08,2.15,1.05,0.72,"#2fae9e",glow);
+      part("cone",x-1.28,1.75+bob,z,0,0,Math.PI/2.25,0.95,1.25,0.16,pal.accent,glow);
+      part("cone",x-0.1,2.35+bob,z,0,0,-0.25,0.75,0.62,0.14,pal.accent,glow);
+      part("sphereLo",x+0.78,1.91+bob,z+0.30,0,0,0,0.20,0.20,0.20,"#fff3d6",{emissive:0.9});
+      part("sphereLo",x+0.78,1.91+bob,z-0.30,0,0,0,0.20,0.20,0.20,"#fff3d6",{emissive:0.9});
+      tube([x+0.72,2.15+bob,z],[x+1.12,2.71+bob,z],0.055,"#ffd97a",{emissive:1.0});
+      part("torusThin",x,1.78+bob,z-0.30,0,0,t*0.2,1.95,1.95,1.95,pal.accent,
+        {emissive:0.8,alpha:0.45,additive:true,double:true});
+      break;
+    case "kurma": /* tortue immense, montagne sur la carapace */
+      part("sphere",x,1.10+bob*0.5,z,0,0,0,2.35,1.15,1.85,"#3f7a5c",glow);
+      part("sphere",x,1.30+bob*0.5,z,0,0,0,1.95,0.95,1.55,pal.avatar,{emissive:0.22});
+      part("sphere",x+1.28,1.10+bob,z+0.25,0,0,0,0.52,0.46,0.46,"#5c9a72",glow);
+      part("sphereLo",x+1.48,1.24+bob,z+0.42,0,0,0,0.13,0.13,0.13,"#fff3d6",{emissive:0.9});
+      [[-0.95,0.72],[0.95,0.72],[-0.95,-0.72],[0.95,-0.72]].forEach(function(o){
+        part("sphere",x+o[0],0.55,z+o[1],0,0,0,0.72,0.34,0.52,"#3f7a5c",glow);});
+      part("cone",x-0.15,2.37+bob*0.5,z-0.1,0,0.4,0,1.55,1.75,1.55,"#7a86b8",{emissive:0.18});
+      part("sphereLo",x-0.15,3.27+bob*0.5,z-0.1,0,0,0,0.34,0.34,0.34,"#ffd97a",{emissive:1.0});
+      break;
+    case "varaha": /* sanglier de lumière portant la Terre */
+      part("sphere",x,1.42+bob,z,0,0.3,0,1.95,1.25,1.05,"#a86a4d",glow);
+      part("sphere",x+0.92,1.60+bob,z+0.18,0,0,0,0.78,0.72,0.70,"#b87a58",glow);
+      part("cone",x+1.42,1.48+bob,z+0.28,0,0,-Math.PI/2.2,0.42,0.72,0.42,"#c98a68",glow);
+      part("cone",x+0.72,2.08+bob,z+0.42,0,0,-0.35,0.30,0.52,0.14,"#8a5438",glow);
+      part("cone",x+0.72,2.08+bob,z-0.08,0,0,-0.35,0.30,0.52,0.14,"#8a5438",glow);
+      part("sphereLo",x+1.08,1.78+bob,z+0.48,0,0,0,0.14,0.14,0.14,"#fff3d6",{emissive:0.9});
+      tube([x+1.30,1.32+bob,z+0.52],[x+1.62,1.92+bob,z+0.52],0.05,"#fff3d6",{emissive:0.8});
+      tube([x+1.30,1.32+bob,z+0.05],[x+1.62,1.92+bob,z+0.05],0.05,"#fff3d6",{emissive:0.8});
+      part("sphere",x+1.66,2.35+bob,z+0.28,0,t*0.25,0,0.78,0.78,0.78,"#2e8ab8",{emissive:0.45});
+      part("sphere",x+1.52,2.48+bob,z+0.58,0,0,0,0.34,0.30,0.20,"#3fae6b",{emissive:0.5});
+      [[-0.62,0.36],[0.58,0.36],[-0.62,-0.36],[0.58,-0.36]].forEach(function(o){
+        tube([x+o[0],1.02+bob,z+o[1]],[x+o[0],0.05,z+o[1]],0.13,"#8a5438");});
+      part("torusThin",x,1.65+bob,z-0.35,0,0,t*0.18,2.0,2.0,2.0,pal.accent,
+        {emissive:0.8,alpha:0.45,additive:true,double:true});
+      break;
+    case "narasimha": /* homme-lion, crinière de feu doux */
+      drawHumanoid(x,z,1.02,"#d8a05c","#8e3a2e",pal.accent,t,"open");
+      for(var i=0;i<11;i++){var a=i/11*Math.PI*2;
+        part("cone",x+Math.cos(a)*0.52,2.27+Math.sin(a)*0.52+bob,z-0.10,
+          0,0,a-Math.PI/2,0.30,0.62,0.22,i%2?"#e8763d":"#f2b04a",{emissive:0.55});}
+      part("sphereLo",x-0.14,2.30+bob,z+0.27,0,0,0,0.11,0.11,0.11,"#fff3d6",{emissive:1.0});
+      part("sphereLo",x+0.14,2.30+bob,z+0.27,0,0,0,0.11,0.11,0.11,"#fff3d6",{emissive:1.0});
+      break;
+    case "vamana": /* petit brahmane au parasol */
+      drawHumanoid(x,z,0.72,"#e8b88a","#f2e3c2",pal.accent,t,"parasol");
+      tube([x+0.30,1.37+bob,z+0.19],[x+0.42,2.35+bob,z+0.12],0.035,"#8a6a42");
+      part("cone",x+0.44,2.42+bob,z+0.12,0,0,0.10,1.85,0.42,1.85,pal.avatar,
+        {emissive:0.55,double:true});
+      part("sphereLo",x+0.44,2.68+bob,z+0.12,0,0,0,0.16,0.16,0.16,"#ffd97a",{emissive:1.0});
+      break;
+    case "parashurama": /* sage, hache déposée au sol */
+      drawHumanoid(x,z,1.0,"#d89a68","#e8dcc2",pal.accent,t,"axe");
+      tube([x+0.62,0.02,z+0.55],[x+0.86,1.25,z+0.55],0.045,"#7a5230");
+      part("box",x+0.98,1.18,z+0.55,0,0,-0.35,0.52,0.62,0.09,"#cfd8e8",{emissive:0.55});
+      part("torusThin",x+0.72,0.07,z+0.55,Math.PI/2,0,0,1.15,1.15,1.15,pal.accent,
+        {emissive:0.7,alpha:0.7,additive:true,double:true});
+      break;
+    case "rama": /* prince à l'arc de lumière */
+      drawHumanoid(x,z,1.02,"#7ab8e8","#f2b04a",pal.accent,t,"bow");
+      part("torusThin",x-0.78,1.78+bob,z+0.40,0,0.25,0,1.65,1.65,1.65,"#ffd97a",
+        {emissive:0.95,additive:true,double:true});
+      tube([x-0.78,2.58+bob,z+0.40],[x-0.78,0.98+bob,z+0.40],0.014,"#fff3d6",{emissive:0.8});
+      tube([x-0.78,1.78+bob,z+0.42],[x+0.05,1.72+bob,z+0.42],0.022,"#ffd97a",{emissive:0.9});
+      part("cone",x+0.14,1.72+bob,z+0.42,0,0,-Math.PI/2,0.13,0.30,0.13,"#fff3d6",{emissive:1.0});
+      break;
+    case "balarama": /* frère aîné, charrue sur l'épaule */
+      drawHumanoid(x,z,1.10,"#f0e8da","#3a6bb8",pal.accent,t,"plough");
+      tube([x-0.75,1.55+bob,z+0.05],[x+0.95,2.55+bob,z-0.05],0.06,"#8a6a42",{emissive:0.25});
+      part("cone",x+1.05,2.62+bob,z-0.05,0,0,-2.25,0.34,0.78,0.16,"#cfd8e8",{emissive:0.6});
+      part("sphereLo",x-0.80,1.50+bob,z+0.05,0,0,0,0.20,0.20,0.20,"#c9a24d",{emissive:0.5});
+      break;
+    case "bouddha": /* Éveillé assis, pétales */
+      part("cone",x,0.30,z,Math.PI,0,0,1.9,0.62,1.9,"#c95c7a",{emissive:0.35});
+      drawHumanoid(x,z,1.12,"#e8c39a","#e8763d",pal.accent,t,"seated",0.48);
+      for(var p2=0;p2<8;p2++){var pa=t*0.35+p2*0.785;
+        part("sphereLo",x+Math.cos(pa)*1.05,0.55+((p2*37)%10)/14,z+0.55+Math.sin(pa)*0.35,
+          0,pa,0.5,0.20,0.10,0.14,"#f2c9d8",{emissive:0.65,alpha:0.9,double:true});}
+      break;
+    case "kalki": /* cavalier de l'aube sur cheval blanc */
+      part("sphere",x,1.18+bob,z,0,0.25,0,1.95,0.98,0.82,"#f4efe4",{emissive:0.32});
+      tube([x+0.78,1.42+bob,z+0.12],[x+1.22,1.98+bob,z+0.20],0.21,"#f4efe4",{emissive:0.3});
+      part("sphere",x+1.42,2.05+bob,z+0.24,0,0,-0.35,0.72,0.44,0.42,"#f8f3e8",{emissive:0.35});
+      part("cone",x+1.22,2.38+bob,z+0.34,0,0,-0.2,0.16,0.38,0.10,"#e8ddc8");
+      part("sphereLo",x+1.52,2.12+bob,z+0.44,0,0,0,0.11,0.11,0.11,"#3a2a4a",{emissive:0.6});
+      part("cone",x-1.08,1.28+bob,z-0.05,0,0,2.55,0.30,1.05,0.20,"#e8ddc8",{emissive:0.3});
+      [[-0.68,0.28],[0.62,0.28],[-0.68,-0.28],[0.62,-0.28]].forEach(function(o,i2){
+        tube([x+o[0],0.92+bob,z+o[1]],
+             [x+o[0]+(i2%2?0.16:-0.10),0.04,z+o[1]],0.095,"#efe8da",{emissive:0.25});});
+      drawHumanoid(x-0.08,z+0.02,0.82,"#e8b88a","#fff2d8",pal.accent,t,"sword");
+      tube([x+0.43,1.72+bob,z+0.27],[x+0.95,2.42+bob,z+0.30],0.032,"#fff3d6",{emissive:1.1});
+      part("cone",x+1.02,2.50+bob,z+0.30,0,0,-0.65,0.13,0.34,0.06,"#ffe9b8",{emissive:1.1});
+      break;
+    default: /* krishna : flûte, plume de paon, peau bleue */
+      drawHumanoid(x,z,1.02,"#4a7ad8","#f2c14e",pal.accent,t,"flute");
+      tube([x-0.34,2.16+bob,z+0.46],[x+0.42,2.10+bob,z+0.46],0.038,"#c9a86a",{emissive:0.4});
+      part("cone",x-0.42,1.98+bob,z+0.46,Math.PI,0,0,0.13,0.26,0.13,"#c94f7c",{emissive:0.6});
+      part("cone",x,2.78+bob,z-0.02,0,0,0,0.52,0.42,0.52,"#f2c14e",{emissive:0.7});
+      part("sphere",x+0.20,3.12+bob,z-0.02,0,0,0.30,0.17,0.46,0.07,"#1d8f7a",{emissive:0.75});
+      part("sphere",x+0.22,3.16+bob,z+0.01,0,0,0.30,0.12,0.30,0.08,"#155e8a",{emissive:0.85});
+      part("sphereLo",x+0.24,3.18+bob,z+0.04,0,0,0.30,0.07,0.16,0.09,"#f0b84d",{emissive:1.0});
+      break;
+  }
+  /* halo au sol et poussière de lumière */
+  part("disc",x,0.045,z,-Math.PI/2,0,0,3.1,3.1,1,pal.accent,
+    {emissive:0.55,alpha:0.13,additive:true,double:true});}
+
+function drawEnemy(t){
+  var ch=chapter();
+  var x=1.85,z=-5.4;
+  var inCombat=state.phase==="combat";
+  var alpha=inCombat?1:0.30;
+  var sway=REDUCED?0:Math.sin(t*1.1)*0.05;
+  var pulse=1+pulseT*0.22;
+  var col=ch.enemy.color;
+  part("cone",x+sway,0.95,z,0,0,sway*0.6,1.55*pulse,2.15,1.25,col,
+    {emissive:0.16,alpha:alpha,double:true});
+  part("sphere",x+sway,1.72,z+0.08,0,0,0,0.82*pulse,0.95,0.66,col,
+    {emissive:0.20,alpha:alpha});
+  part("sphere",x+sway,2.42,z+0.10,0,0,0,0.56,0.62,0.56,
+    mixc(hex(col),[0,0,0],0.25),{emissive:0.18,alpha:alpha});
+  part("cone",x+sway-0.34,2.86,z+0.02,0,0,0.55,0.24,0.72,0.24,col,{alpha:alpha});
+  part("cone",x+sway+0.34,2.86,z+0.02,0,0,-0.55,0.24,0.72,0.24,col,{alpha:alpha});
+  part("sphereLo",x+sway-0.15,2.48,z+0.38,0,0,0,0.12,0.12,0.12,"#ff6a5c",
+    {emissive:1.3,alpha:alpha});
+  part("sphereLo",x+sway+0.15,2.48,z+0.38,0,0,0,0.12,0.12,0.12,"#ff6a5c",
+    {emissive:1.3,alpha:alpha});
+  tube([x+sway-0.42,1.95,z+0.10],[x+sway-0.88,1.30+sway,z+0.42],0.10,col,{alpha:alpha});
+  tube([x+sway+0.42,1.95,z+0.10],[x+sway+0.88,1.30-sway,z+0.42],0.10,col,{alpha:alpha});
+  part("torusThin",x,1.55,z-0.30,0,0,-t*0.3,1.9,1.9,1.9,"#b03a5c",
+    {emissive:0.7,alpha:0.35*alpha,additive:true,double:true});
+  if(inCombat){ /* anneau de PV de l'ombre */
+    var frac=clamp(state.enemyHp/ch.enemy.hp,0,1);
+    part("torusThin",x,3.32,z+0.1,0,0,0,1.25,1.25,1.25,"#3a2438",{emissive:0.3,double:true});
+    part("torusThin",x,3.32,z+0.12,0,0,0,1.25*frac+0.02,1.25*frac+0.02,1.25,
+      frac>0.4?"#ff8a7a":"#ffd97a",{emissive:1.0,double:true});}}
+
+function drawMarkers(t){
+  if(!(screen==="jeu"&&state.phase==="quete"))return;
+  var ch=chapter();
+  for(var i=0;i<3;i++){
+    var p=markerPos(i),done=i<state.markers;
+    var bob=REDUCED?0:Math.sin(t*1.8+i*2.1)*0.09;
+    var sc=done?0.16:0.29+Math.sin(t*2.4+i)*0.035;
+    part("sphere",p[0],p[1]+bob,p[2],0,0,0,sc,sc,sc,
+      done?"#6a7a8e":"#ffd97a",{emissive:done?0.25:1.15,alpha:done?0.55:1});
+    part("torusThin",p[0],p[1]+bob,p[2],t*0.9+i,t*0.6,0,
+      done?0.36:0.64,done?0.36:0.64,done?0.36:0.64,
+      done?"#6a7a8e":ch.palette.accent,
+      {emissive:0.9,alpha:done?0.4:0.85,additive:true,double:true});
+    if(!done&&!REDUCED&&Math.random()<0.10)
+      spawnP([p[0]+rand(-0.2,0.2),p[1]+bob,p[2]],
+        [rand(-0.08,0.08),rand(0.35,0.7),rand(-0.08,0.08)],
+        rand(0.8,1.3),[1,0.88,0.55],0.055,0.2,0.4);}}
+
+/* ================================================================
+   GRAND PANNEAU 3D LISIBLE EN CASQUE — texte + boutons visés au rayon
+   ================================================================ */
+var PANEL_W=1024,PANEL_H=720;
+var panelCanvas=document.createElement("canvas");
+panelCanvas.width=PANEL_W;panelCanvas.height=PANEL_H;
+var panelTex=gl?gl.createTexture():null;
+var panelRects=[],panelHover=-1,panelDrawKey="";
+var PANEL_POS=[0,1.18,-2.95],PANEL_SIZE=[2.30,1.58];
+function wrapText(ctx,text,maxWidth){
+  var lines=[];
+  String(text).split("\n").forEach(function(para){
+    if(!para){lines.push("");return;}
+    var words=para.split(/\s+/),line="";
+    words.forEach(function(w){
+      var test=line?line+" "+w:w;
+      if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=w;}
+      else line=test;});
+    if(line)lines.push(line);});
+  return lines;}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function updatePanelTexture(){
+  if(!gl)return;
+  var p=currentPanel(),ch=chapter();
+  var key=screen+"|"+p.title+"|"+p.body+"|"+p.options.map(function(o){return o.label}).join("~")+
+    "|"+panelHover+"|"+state.heroHp+"|"+state.enemyHp+"|"+state.sound+"|"+state.voice;
+  if(key===panelDrawKey)return;
+  panelDrawKey=key;
+  var ctx=panelCanvas.getContext("2d");
+  ctx.clearRect(0,0,PANEL_W,PANEL_H);
+  ctx.fillStyle="rgba(13,15,46,0.94)";
+  ctx.strokeStyle="rgba(255,205,110,0.95)";ctx.lineWidth=5;
+  roundRect(ctx,10,10,PANEL_W-20,PANEL_H-20,38);ctx.fill();ctx.stroke();
+  panelRects=[];
+  ctx.textBaseline="middle";ctx.shadowColor="rgba(0,0,0,0.65)";ctx.shadowBlur=6;
+  /* titre + statut */
+  ctx.textAlign="left";
+  ctx.font="700 46px Georgia, serif";ctx.fillStyle="#ffd98a";
+  var title=p.title;
+  while(ctx.measureText(title).width>700&&title.length>8)title=title.slice(0,-2);
+  ctx.fillText(title,44,58);
+  ctx.font="400 27px system-ui, sans-serif";ctx.fillStyle="#cfd6ff";
+  ctx.fillText(ch.numeral+" · "+ch.name+" — Niveau "+level()+" · "+state.xp+" XP · "+
+    state.completed.length+"/"+CHAPTERS.length+" rencontres",44,106);
+  /* boutons Son / Voix en haut à droite */
+  [["Son : "+(state.sound?"oui":"non"),function(){initAudio();setSound(!state.sound);afterChange();}],
+   ["Voix : "+(state.voice?"oui":"non"),function(){setVoice(!state.voice);afterChange();}]
+  ].forEach(function(b,i){
+    var w=168,h=52,x=PANEL_W-44-(2-i)*(w+12)+12,y=32;
+    var idx=panelRects.length;
+    ctx.fillStyle=panelHover===idx?"rgba(255,184,77,0.95)":"rgba(255,255,255,0.10)";
+    ctx.strokeStyle="rgba(255,205,110,0.7)";ctx.lineWidth=2.5;
+    roundRect(ctx,x,y,w,h,16);ctx.fill();ctx.stroke();
+    ctx.font="700 26px system-ui, sans-serif";ctx.textAlign="center";
+    ctx.fillStyle=panelHover===idx?"#401f02":"#ffe9b8";
+    ctx.fillText(b[0],x+w/2,y+h/2+1);
+    panelRects.push({x:x,y:y,w:w,h:h,run:b[1]});});
+  /* corps du texte, taille adaptée à la longueur */
+  var bodySize=p.body.length>460?28:p.body.length>330?31:p.body.length>200?34:37;
+  ctx.font="400 "+bodySize+"px system-ui, sans-serif";
+  var lines=wrapText(ctx,p.body,PANEL_W-96);
+  var optH=64,optGap=11;
+  var footerH=78;
+  var optsTop=PANEL_H-footerH-16-p.options.length*(optH+optGap);
+  var lineH=bodySize*1.34;
+  var maxLines=Math.max(2,Math.floor((optsTop-142)/lineH));
+  if(lines.length>maxLines){lines=lines.slice(0,maxLines);
+    lines[maxLines-1]=lines[maxLines-1].replace(/\s+\S*$/,"")+" …";}
+  ctx.textAlign="left";ctx.fillStyle="#fff7e6";
+  lines.forEach(function(ln,i){ctx.fillText(ln,48,142+i*lineH+lineH/2);});
+  /* barres de PV en combat */
+  if(screen==="jeu"&&state.phase==="combat"){
+    var barY=142+lines.length*lineH+8;
+    if(barY<optsTop-58){
+      function hpBar(y,frac,color,label){
+        ctx.font="700 24px system-ui, sans-serif";ctx.fillStyle="#ffe9b8";ctx.textAlign="left";
+        ctx.fillText(label,48,y+13);
+        ctx.fillStyle="rgba(0,0,0,0.55)";
+        roundRect(ctx,300,y,PANEL_W-348,26,13);ctx.fill();
+        ctx.fillStyle=color;
+        if(frac>0.01){roundRect(ctx,300,y,Math.max(26,(PANEL_W-348)*frac),26,13);ctx.fill();}}
+      hpBar(barY,clamp(state.heroHp/state.heroMax,0,1),"#2ea88a",
+        "Tes PV "+Math.max(0,state.heroHp)+"/"+state.heroMax);
+      hpBar(barY+34,clamp(state.enemyHp/ch.enemy.hp,0,1),"#ff8a7a",
+        "Ombre "+Math.max(0,state.enemyHp)+"/"+ch.enemy.hp);}}
+  /* options */
+  p.options.forEach(function(o,i){
+    var x=44,y=optsTop+i*(optH+optGap),w=PANEL_W-88;
+    var idx=panelRects.length;
+    var hover=panelHover===idx;
+    ctx.fillStyle=hover?"rgba(255,184,77,0.97)":"rgba(255,255,255,0.08)";
+    ctx.strokeStyle=o.hint?"rgba(159,232,201,0.75)":"rgba(255,190,90,0.85)";
+    ctx.lineWidth=hover?4:3;
+    if(o.hint)ctx.setLineDash([10,7]);else ctx.setLineDash([]);
+    roundRect(ctx,x,y,w,optH,18);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+    var fs=34;ctx.font="650 "+fs+"px system-ui, sans-serif";
+    while(ctx.measureText(o.label).width>w-56&&fs>22){
+      fs-=2;ctx.font="650 "+fs+"px system-ui, sans-serif";}
+    ctx.textAlign="left";ctx.fillStyle=hover?"#401f02":"#fff7e6";
+    ctx.fillText(o.label,x+28,y+optH/2+1);
+    panelRects.push({x:x,y:y,w:w,h:optH,run:o.run});});
+  /* navigation basse du panneau */
+  var nav=[["accueil","Accueil"],["jeu","Jeu"],["carte","Carte"],
+           ["journal","Journal"],["sac","Sac"]];
+  var navW=(PANEL_W-88-4*10)/5,navY=PANEL_H-footerH+6;
+  nav.forEach(function(nv,i){
+    var x=44+i*(navW+10);
+    var idx=panelRects.length;
+    var cur=screen===nv[0]||(nv[0]==="sac"&&screen==="certificat");
+    ctx.fillStyle=panelHover===idx?"rgba(255,184,77,0.97)"
+      :cur?"rgba(255,190,90,0.28)":"rgba(255,255,255,0.07)";
+    ctx.strokeStyle="rgba(255,205,110,0.55)";ctx.lineWidth=2.5;
+    roundRect(ctx,x,navY,navW,56,15);ctx.fill();ctx.stroke();
+    ctx.font="700 28px system-ui, sans-serif";ctx.textAlign="center";
+    ctx.fillStyle=panelHover===idx?"#401f02":cur?"#ffd98a":"#cfd6ff";
+    ctx.fillText(nv[1],x+navW/2,navY+29);
+    panelRects.push({x:x,y:navY,w:navW,h:56,
+      run:(function(s){return function(){setScreen(s);};})(nv[0])});});
+  ctx.shadowBlur=0;
+  gl.bindTexture(gl.TEXTURE_2D,panelTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,panelCanvas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+/* intersection rayon / panneau : renvoie l'index du bouton visé, ou -1 */
+function panelHit(origin,dir){
+  if(Math.abs(dir[2])<0.0001)return {rect:-1,dist:0};
+  var t=(PANEL_POS[2]-origin[2])/dir[2];
+  if(t<0.2)return {rect:-1,dist:0};
+  var px=origin[0]+dir[0]*t,py=origin[1]+dir[1]*t;
+  var u=(px-PANEL_POS[0])/PANEL_SIZE[0]+0.5;
+  var v=(py-PANEL_POS[1])/PANEL_SIZE[1]+0.5;
+  if(u<0||u>1||v<0||v>1)return {rect:-1,dist:0};
+  var cx=u*PANEL_W,cy=(1-v)*PANEL_H;
+  for(var i=0;i<panelRects.length;i++){var r=panelRects[i];
+    if(cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h)
+      return {rect:i,dist:t};}
+  return {rect:-1,dist:t};}
+
+/* ================================================================
+   RENDU DE LA SCÈNE
+   ================================================================ */
+var xrControllers=[];
+function renderScene(vp,cam,t){
+  if(!gl)return;
+  if(sceneChapter!==state.chapter)buildScene();
+  curVP=vp;camPos=cam;
+  gl.useProgram(prog);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  var ch=chapter();
+  drawMesh(skyMesh,mTRS(cam[0],0,cam[2],0,0,0,220,220,220),[1,1,1],
+    {unlit:true,back:true});
+  drawPoints(stars.map(function(s){
+    return {p:s.p,c:[s.c[0],s.c[1],s.c[2],s.c[3]*(0.65+0.35*Math.sin(t*1.7+s.phase))],
+      size:s.size};}),vp);
+  gl.useProgram(prog);
+  var moon=[-30,34,-90];
+  drawMesh(M.disc,mTRS(moon[0],moon[1],moon[2],0,0.2,0,3.8,3.8,1),"#d9cdb2",
+    {emissive:0.25,unlit:true});
+  drawPoints([{p:moon,c:[0.95,0.90,0.75,0.20],size:12}],vp);
+  gl.useProgram(prog);
+  drawMesh(staticMesh,mIdent(),[1,1,1]);
+  /* reflets dorés au sol */
+  for(var i=0;i<6;i++){
+    drawMesh(M.plane,mTRS(-9+i*3.6+Math.sin(t*0.7+i*2.1)*0.8,0.07,-10.5+Math.sin(i*3.3)*2.4,
+      -Math.PI/2,0,0,2.6,0.34,1),ch.palette.accent,
+      {emissive:0.8,alpha:0.10+0.06*Math.sin(t*2+i*1.7),additive:true,double:true});}
+  drawAvatar(t);
+  if(screen==="jeu")drawEnemy(t);
+  drawMarkers(t);
+  /* lucioles */
+  var ff=fireflies.map(function(q){
+    return {p:[q.p[0]+Math.sin(t*q.sp+q.phase)*0.8,
+               q.p[1]+Math.sin(t*q.sp*1.4+q.phase*2)*0.35,
+               q.p[2]+Math.cos(t*q.sp*0.8+q.phase)*0.8],
+      c:[1,0.88,0.55,0.20+0.40*Math.max(0,Math.sin(t*1.9+q.phase*3))],size:0.045};});
+  drawPoints(ff,vp);
+  gl.useProgram(prog);
+  /* grand panneau + rayons des contrôleurs, en VR */
+  if(xrSession){
+    drawMesh(M.box,mTRS(PANEL_POS[0],PANEL_POS[1],PANEL_POS[2]-0.055,0,0,0,
+      PANEL_SIZE[0]+0.14,PANEL_SIZE[1]+0.14,0.07),"#5a3d26");
+    drawMesh(M.plane,mTRS(PANEL_POS[0],PANEL_POS[1],PANEL_POS[2],0,0,0,
+      PANEL_SIZE[0],PANEL_SIZE[1],1),[1,1,1],
+      {tex:panelTex,unlit:true,alpha:0.99,double:true});
+    xrControllers.forEach(function(ctl){
+      var dist=ctl.hitDist>0?ctl.hitDist:6.5;
+      var end=vadd(ctl.pos,vscale(ctl.dir,dist));
+      var hot=ctl.hoverRect>=0||ctl.pickKind;
+      tube(ctl.pos,end,hot?0.0085:0.006,hot?"#9fe8c9":"#ffe9b8",
+        {emissive:1.15,alpha:0.75,additive:true});
+      drawMesh(M.sphereLo,mTRS(end[0],end[1],end[2],0,0,0,
+        hot?0.075:0.05,hot?0.075:0.05,hot?0.075:0.05),
+        hot?"#9fe8c9":"#ffd97a",{emissive:1.2});
+      drawMesh(M.sphereLo,mTRS(ctl.pos[0],ctl.pos[1],ctl.pos[2],0,0,0,0.085,0.085,0.085),
+        "#ffd97a",{emissive:1.0});});}
+  drawParticles(vp);}
+
+/* ================================================================
+   VISÉE — orbes, ombre, avatar (plat et VR)
+   ================================================================ */
+function pickScene(origin,dir){
+  var best=null;
+  function test(center,r,kind,index){
+    var to=vsub(center,origin),along=vdot(to,dir);
+    if(along<0.4)return;
+    var perp=Math.sqrt(Math.max(0,vlen(to)*vlen(to)-along*along));
+    if(perp<r&&(!best||along<best.dist))
+      best={kind:kind,index:index,dist:along};}
+  if(screen==="jeu"&&state.phase==="quete")
+    for(var i=state.markers;i<3;i++)test(markerPos(i),0.46,"marker",i);
+  if(screen==="jeu"&&state.phase==="combat")
+    test([1.85,1.55,-5.4],1.05,"enemy",0);
+  test([-1.85,1.55,-5.4],1.1,"avatar",0);
+  return best;}
+function activatePick(pick){
+  if(!pick)return false;
+  initAudio();
+  if(pick.kind==="marker"){collectMarker();return true;}
+  if(pick.kind==="enemy"){combatAction(0);return true;}
+  if(pick.kind==="avatar"){
+    play(sfx.bowl);
+    burstAt(avatarPos(),hex(chapter().palette.accent),20);
+    if(state.voice)speakPanel(true);
+    return true;}
+  return false;}
+function haptic(strength,dur){
+  if(!xrSession)return;
+  xrSession.inputSources.forEach(function(src){
+    try{
+      var gp=src.gamepad;
+      if(gp&&gp.hapticActuators&&gp.hapticActuators[0])
+        gp.hapticActuators[0].pulse(strength,dur);
+      else if(gp&&gp.vibrationActuator)
+        gp.vibrationActuator.playEffect("dual-rumble",
+          {duration:dur,strongMagnitude:strength,weakMagnitude:strength*0.6});
+    }catch(e){}});}
+
+/* ================================================================
+   CAMÉRA SANS CASQUE — glisser pour regarder, toucher pour agir
+   ================================================================ */
+var yaw=0,pitch=-0.13,manualYaw=0,manualPitch=0,lastPointerMove=0;
+function baseYaw(){
+  if(screen!=="jeu")return 0.02;
+  if(state.phase==="combat")return 0;
+  if(state.phase==="quete")return -0.12;
+  return -0.34;}
+function camBasis(){
+  var cp=Math.cos(pitch);
+  var f=[Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp];
+  var r=vnorm([-f[2],0,f[0]]);
+  var u=vcross(r,f);
+  return {f:f,r:r,u:u};}
+function aimRay(px,py){
+  var basis=camBasis();
+  var asp=innerWidth/Math.max(1,innerHeight);
+  var tanV=Math.tan(0.575),tanH=tanV*asp;
+  var nx=(px/innerWidth)*2-1,ny=-((py/innerHeight)*2-1);
+  var dir=vnorm(vadd(basis.f,vadd(vscale(basis.r,nx*tanH),vscale(basis.u,ny*tanV))));
+  return {origin:[0,1.7,0],dir:dir};}
+var drag=null;
+$("screen").addEventListener("pointerdown",function(e){
+  initAudio();
+  if(e.target.closest&&e.target.closest(".card,button,input,details,summary,a,label"))return;
+  drag={x:e.clientX,y:e.clientY,moved:0,t:performance.now()};
+  lastPointerMove=performance.now();});
+$("screen").addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));
+  if(drag.moved>6){
+    manualYaw=clamp(manualYaw-dx*0.0035,-0.85,0.85);
+    manualPitch=clamp(manualPitch-dy*0.0028,-0.38,0.45);
+    drag.x=e.clientX;drag.y=e.clientY;
+    lastPointerMove=performance.now();}});
+$("screen").addEventListener("pointerup",function(e){
+  if(!drag)return;
+  var wasClick=drag.moved<=7&&performance.now()-drag.t<600;
+  drag=null;
+  if(wasClick&&!xrSession){
+    var ray=aimRay(e.clientX,e.clientY);
+    activatePick(pickScene(ray.origin,ray.dir));}});
+window.addEventListener("keydown",function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code==="ArrowLeft"){manualYaw=clamp(manualYaw-0.14,-0.85,0.85);}
+  else if(e.code==="ArrowRight"){manualYaw=clamp(manualYaw+0.14,-0.85,0.85);}
+  else if(e.code==="ArrowUp"){manualPitch=clamp(manualPitch+0.09,-0.38,0.45);}
+  else if(e.code==="ArrowDown"){manualPitch=clamp(manualPitch-0.09,-0.38,0.45);}
+  else if(e.code==="KeyM"){initAudio();setSound(!state.sound);renderDOM();}
+  else if(e.code==="Space"||e.code==="Enter"){
+    var p=currentPanel();
+    if(p.options.length&&screen==="jeu"){e.preventDefault();p.options[0].run();}}});
+
+/* ================================================================
+   WEBXR — Meta Quest et casques compatibles, joueur stationnaire
+   ================================================================ */
+var xrSession=null,xrRefSpace=null,xrYOffset=0,xrLayer=null,prevButtons={};
+var toastTimer=null;
+function toast(msg){
+  var b=$("errbox");b.style.display="block";b.textContent=msg;
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){b.style.display="none";},10000);}
+function showVRError(msg){
+  vrMsg=msg;renderDOM();updatePanelTexture();
+  toast(msg.replace(/<[^>]+>/g," "));}
+function diagLines(extra){
+  var el=$("diag");if(!el)return;
+  var inIframe=false;try{inIframe=window.self!==window.top;}catch(e){inIframe=true;}
+  var lines=[];
+  lines.push("<b>Diagnostic WebXR</b> — HTTPS : "+
+    (window.isSecureContext?'<span class="ok">oui</span>':'<span class="bad">non (requis pour la VR)</span>')+
+    " · navigator.xr : "+(navigator.xr?'<span class="ok">présent</span>':'<span class="bad">absent</span>')+
+    " · WebGL : "+(gl?'<span class="ok">actif</span>':'<span class="bad">indisponible</span>'));
+  lines.push("Affichage : "+(inIframe
+    ?"cadre intégré (iframe) — la VR peut y être refusée par le navigateur"
+    :"page directe, sans cadre (idéal pour la VR)"));
+  if(extra)lines.push(extra);
+  el.innerHTML=lines.join("<br>");}
+function refreshDiag(){
+  if(!$("diag"))return;
+  diagLines("Casque VR immersif : vérification…");
+  if(navigator.xr&&navigator.xr.isSessionSupported){
+    navigator.xr.isSessionSupported("immersive-vr").then(function(ok){
+      diagLines("Casque VR immersif : "+(ok
+        ?'<span class="ok">compatible — appuie sur « Entrer en VR »</span>'
+        :'<span class="bad">non détecté sur cet appareil</span>'));
+    }).catch(function(err){
+      diagLines("Casque VR immersif : vérification refusée ("+
+        (err&&err.name?err.name:"erreur")+
+        (err&&err.message?" — "+err.message:"")+").");});
+  }else diagLines("Casque VR immersif : impossible à vérifier ici (navigator.xr absent).");}
+async function enterVR(){
+  initAudio();
+  if(xrSession){try{await xrSession.end();}catch(e){}return;}
+  if(!navigator.xr){
+    showVRError("La VR n'est pas disponible dans ce navigateur : navigator.xr est absent. "+
+      "Ouvre ce jeu directement dans le navigateur du Meta Quest (version GitHub autonome, "+
+      "en HTTPS), sans compte. Le mode sans casque reste entièrement jouable ici.");
+    refreshDiag();return;}
+  vrMsg="Demande d'entrée en VR envoyée au navigateur…";renderDOM();
+  try{
+    var session=await navigator.xr.requestSession("immersive-vr",{
+      optionalFeatures:["local-floor","bounded-floor","local"]});
+    xrSession=session;
+    if(gl.makeXRCompatible)await gl.makeXRCompatible();
+    xrLayer=new XRWebGLLayer(session,gl,{framebufferScaleFactor:1.0,antialias:true});
+    session.updateRenderState({baseLayer:xrLayer});
+    try{xrRefSpace=await session.requestReferenceSpace("local-floor");xrYOffset=0;}
+    catch(e1){
+      try{xrRefSpace=await session.requestReferenceSpace("local");xrYOffset=1.6;}
+      catch(e2){xrRefSpace=await session.requestReferenceSpace("viewer");xrYOffset=1.6;}}
+    session.addEventListener("end",onXREnd);
+    session.addEventListener("selectstart",function(ev){
+      /* filet de sécurité si le gamepad n'est pas lisible */
+      if(ev.inputSource&&ev.inputSource.gamepad)return;
+      var ctl=xrControllers.filter(function(c){return c.source===ev.inputSource;})[0];
+      if(ctl)triggerController(ctl);});
+    prevButtons={};panelHover=-1;panelDrawKey="";
+    vrMsg="Tu es en VR : vise les boutons du grand panneau au rayon de l'un ou l'autre "+
+      "contrôleur et presse la gâchette. Pince (grip) = retour à l'accueil.";
+    updatePanelTexture();refreshDiag();schedule();
+  }catch(err){
+    xrSession=null;
+    showVRError("Entrée en VR refusée par le navigateur. Erreur exacte : "+
+      (err&&err.name?err.name:"Error")+" — "+
+      (err&&err.message?err.message:"sans message")+
+      ". Si tu es dans l'application Muse ou un cadre intégré (iframe), la VR y est "+
+      "souvent bloquée : ouvre la version GitHub autonome de ce fichier directement dans "+
+      "le navigateur du Quest (GitHub Pages, dossier avatara/), sans compte. "+
+      "Le mode sans casque reste entièrement jouable ici.");
+    refreshDiag();}}
+function onXREnd(){
+  xrSession=null;xrRefSpace=null;xrLayer=null;xrControllers=[];panelHover=-1;
+  loopGen++;loopScheduled=false;
+  vrMsg="Session VR terminée. Ta progression est sauvegardée sur cet appareil : "+
+    "« Continuer ici » reprend exactement où tu étais.";
+  save();renderDOM();updatePanelTexture();refreshDiag();schedule();}
+function triggerController(ctl){
+  initAudio();
+  if(ctl.hoverRect>=0&&panelRects[ctl.hoverRect]){
+    haptic(0.55,70);
+    panelRects[ctl.hoverRect].run();
+    return;}
+  var pick=pickScene(ctl.pos,ctl.dir);
+  if(activatePick(pick))haptic(0.65,90);
+  else haptic(0.22,40);}
+function updateControllers(frame){
+  xrControllers=[];
+  if(!xrSession||!frame)return;
+  var hover=-1;
+  xrSession.inputSources.forEach(function(src){
+    if(!src.targetRaySpace)return;
+    var pose=frame.getPose(src.targetRaySpace,xrRefSpace);
+    if(!pose)return;
+    var m=Array.prototype.slice.call(pose.transform.matrix);
+    m[13]+=xrYOffset;
+    var pos=[m[12],m[13],m[14]];
+    var dir=xdir(m,[0,0,-1]);
+    var hit=panelHit(pos,dir);
+    var pick=hit.rect>=0?null:pickScene(pos,dir);
+    var ctl={source:src,handedness:src.handedness||"",matrix:m,pos:pos,dir:dir,
+      hoverRect:hit.rect,pickKind:pick?pick.kind:null,
+      hitDist:hit.rect>=0?hit.dist:(pick?pick.dist:(hit.dist>0?hit.dist:0))};
+    xrControllers.push(ctl);
+    if(hit.rect>=0&&hover<0)hover=hit.rect;
+    var gp=src.gamepad;
+    if(gp&&gp.buttons){
+      var key=src.handedness||"main";
+      var trig=!!(gp.buttons[0]&&gp.buttons[0].pressed);
+      var squeeze=!!(gp.buttons[1]&&gp.buttons[1].pressed);
+      if(trig&&!prevButtons[key+"t"])triggerController(ctl);
+      if(squeeze&&!prevButtons[key+"s"]){haptic(0.4,60);setScreen("accueil");}
+      prevButtons[key+"t"]=trig;prevButtons[key+"s"]=squeeze;}});
+  if(hover!==panelHover){panelHover=hover;updatePanelTexture();}}
+
+/* ================================================================
+   BOUCLE PRINCIPALE
+   ================================================================ */
+var lastT=0,loopScheduled=false,loopGen=0,ambientBirdT=7;
+function schedule(){
+  if(loopScheduled)return;loopScheduled=true;
+  var gen=loopGen;
+  var cb=function(t,f){if(gen!==loopGen)return;loopScheduled=false;frame(t,f);};
+  if(xrSession)xrSession.requestAnimationFrame(cb);
+  else requestAnimationFrame(cb);}
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,innerWidth<700?1.6:1.9);
+  canvas.width=Math.round(innerWidth*dpr);
+  canvas.height=Math.round(innerHeight*dpr);}
+window.addEventListener("resize",resize);resize();
+function frame(tms,xrFrame){
+  var t=tms/1000;
+  var dt=lastT?clamp(t-lastT,0,0.05):0.016;lastT=t;
+  try{
+    pulseT=Math.max(0,pulseT-dt*2.6);
+    updateParts(dt);
+    if(AC&&state.sound){
+      ambientBirdT-=dt;
+      if(ambientBirdT<=0){ambientBirdT=rand(9,20);
+        tone(rand(2400,3200),0.16,"sine",0.016,0,rand(1800,2400));}}
+    if(xrSession&&xrFrame&&xrRefSpace){
+      var pose=xrFrame.getViewerPose(xrRefSpace);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,xrLayer.framebuffer);
+      var fc=hex(chapter().palette.sky);
+      gl.clearColor(fc[0],fc[1],fc[2],1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      updateControllers(xrFrame);
+      if(pose){
+        pose.views.forEach(function(view){
+          var vp=xrLayer.getViewport(view);
+          gl.viewport(vp.x,vp.y,vp.width,vp.height);
+          var viewM=mInvRigid(Array.prototype.slice.call(view.transform.matrix));
+          if(xrYOffset){
+            var shift=mIdent();shift[13]=-xrYOffset;
+            viewM=mMul(viewM,shift);}
+          var proj=Array.prototype.slice.call(view.projectionMatrix);
+          var cam=[view.transform.position.x,
+                   view.transform.position.y+xrYOffset,
+                   view.transform.position.z];
+          renderScene(mMul(proj,viewM),cam,t);});}
+    }else if(gl){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,canvas.width,canvas.height);
+      var fc2=hex(chapter().palette.sky);
+      gl.clearColor(fc2[0],fc2[1],fc2[2],1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      var idle=performance.now()-lastPointerMove>5000&&!REDUCED;
+      var yawT=baseYaw()+manualYaw+(idle?Math.sin(t*0.13)*0.10:0);
+      var pitchT=-0.13+manualPitch+(idle?Math.sin(t*0.09)*0.03:0);
+      var k=Math.min(1,dt*5.5);
+      yaw+=(yawT-yaw)*k;pitch+=(pitchT-pitch)*k;
+      var basis=camBasis(),eye=[0,1.7,0];
+      var viewM2=mLook(eye,vadd(eye,basis.f),[0,1,0]);
+      var proj2=mPersp(1.15,canvas.width/Math.max(1,canvas.height),0.05,260);
+      renderScene(mMul(proj2,viewM2),eye,t);
+    }
+  }catch(err){
+    var b=$("errbox");b.style.display="block";
+    b.textContent="Petit souci d'affichage : "+(err&&err.message?err.message:err);
+    console.error(err);
+  }finally{schedule();}
+}
+
+/* ================================================================
+   BOUTONS, NAVIGATION, EXPORT DU FICHIER UNIQUE
+   ================================================================ */
+$("btn-vr-top").addEventListener("click",enterVR);
+$("btn-sound-top").addEventListener("click",function(){
+  initAudio();setSound(!state.sound);renderDOM();updatePanelTexture();});
+$("btn-voice-top").addEventListener("click",function(){
+  initAudio();setVoice(!state.voice);renderDOM();updatePanelTexture();});
+document.querySelectorAll("#bottomnav button").forEach(function(b){
+  b.addEventListener("click",function(){
+    initAudio();setScreen(b.getAttribute("data-nav"));});});
+$("screen").addEventListener("click",function(e){
+  var opt=e.target.closest?e.target.closest("[data-opt]"):null;
+  if(opt){initAudio();
+    var p=currentPanel(),o=p.options[Number(opt.getAttribute("data-opt"))];
+    if(o)o.run();return;}
+  var mapBtn=e.target.closest?e.target.closest("[data-map]"):null;
+  if(mapBtn){var i=Number(mapBtn.getAttribute("data-map"));
+    mapOpen=mapOpen===i?null:i;renderDOM();return;}
+  var openBtn=e.target.closest?e.target.closest("[data-open-chapter]"):null;
+  if(openBtn){openChapter(Number(openBtn.getAttribute("data-open-chapter")));return;}
+  var act=e.target.closest?e.target.closest("[data-act]"):null;
+  if(!act)return;
+  initAudio();
+  var a=act.getAttribute("data-act");
+  if(a==="continue")continueHere();
+  else if(a==="vr")enterVR();
+  else if(a==="diag"){vrMsg="Diagnostic WebXR ci-dessous.";renderDOM();refreshDiag();
+    var d=$("diag");if(d)d.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"});}
+  else if(a==="speak")speakPanel(true);
+  else if(a==="sound"){setSound(!state.sound);afterChange();}
+  else if(a==="voice"){setVoice(!state.voice);afterChange();}
+  else if(a==="certificat")setScreen("certificat");
+  else if(a==="carte")setScreen("carte");
+  else if(a==="accueil")setScreen("accueil");
+  else if(a==="export")exportHTML();});
+function exportHTML(){
+  try{
+    var html="<!doctype html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="index.html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    vrMsg="Fichier index.html téléchargé : dépose-le dans le dossier avatara/ du dépôt "+
+      "Yogeek08/Prana-quest (GitHub Pages), puis ouvre-le dans le navigateur du Quest.";
+    renderDOM();
+  }catch(err){
+    showVRError("Le téléchargement a échoué : "+(err&&err.message?err.message:err));}}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)save();});
+window.addEventListener("beforeunload",function(){save();});
+if(window.speechSynthesis&&window.speechSynthesis.getVoices)
+  window.speechSynthesis.getVoices();
+
+/* Démarrage : progression relue depuis localStorage, jamais effacée */
+save();
+renderDOM(true);
+updatePanelTexture();
+refreshDiag();
+schedule();
+</script>
+</body>
+</html>
