@@ -1,0 +1,1690 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Jardin de Krishna VR — Flûte et fleurs</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#101736;color:#fff7e6;
+    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .serif{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+  button{font:inherit;cursor:pointer;border:0;min-height:48px}
+  button:focus-visible{outline:3px solid #ffd97a;outline-offset:2px}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;top:0;left:0;right:0;z-index:5;display:none;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+    background:linear-gradient(180deg,rgba(10,12,38,.78),rgba(10,12,38,0));
+    pointer-events:none}
+  #hud.on{display:block}
+  .hud-row{display:flex;align-items:flex-start;gap:10px;max-width:1180px;margin:0 auto}
+  .hud-box{background:rgba(16,18,52,.62);border:1px solid rgba(255,205,110,.35);
+    border-radius:14px;padding:6px 14px 7px;backdrop-filter:blur(6px);min-width:86px;text-align:center}
+  .hud-box .lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#ffd97a}
+  .hud-box .val{font-size:24px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+  .hud-box .sub{font-size:11px;color:#cfd6ff}
+  #hud-mid{flex:1;text-align:center;padding-top:2px;min-width:0}
+  #hud-level{font-size:19px;color:#ffe9b8;text-shadow:0 2px 10px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hud-obj{font-size:13px;color:#e8ecff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+  #melody{display:flex;gap:5px;justify-content:center;margin-top:5px;flex-wrap:wrap}
+  #melody i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22);
+    border:1px solid rgba(255,217,122,.55);display:block}
+  #melody i.done{background:#ffd97a;box-shadow:0 0 9px #ffbe45}
+  #melody i.now{background:#fff;box-shadow:0 0 12px #fff;transform:scale(1.25)}
+  #timebar{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin:7px auto 0;max-width:420px;overflow:hidden}
+  #timefill{height:100%;width:100%;background:linear-gradient(90deg,#ffb84d,#ffd97a,#9fe8c9);border-radius:3px}
+  #combo-pop{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%);z-index:6;
+    font-size:34px;color:#ffe9b8;text-shadow:0 0 18px rgba(255,180,60,.9),0 2px 8px rgba(0,0,0,.7);
+    opacity:0;pointer-events:none;text-align:center;white-space:nowrap}
+  #banner{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);z-index:6;text-align:center;
+    opacity:0;pointer-events:none;width:min(92vw,720px)}
+  #banner .b1{font-size:clamp(28px,6vw,52px);color:#fff3d6;text-shadow:0 0 26px rgba(255,190,80,.85),0 3px 12px rgba(0,0,0,.8)}
+  #banner .b2{font-size:clamp(15px,3vw,21px);color:#e8ecff;text-shadow:0 2px 10px rgba(0,0,0,.9);margin-top:4px}
+
+  /* ---------- Crosshair ---------- */
+  #cross{position:fixed;left:50%;top:50%;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none}
+  #cross.on{display:block}
+  #cross .ring{position:absolute;inset:6px;border:2px solid rgba(255,233,184,.9);border-radius:50%;
+    box-shadow:0 0 10px rgba(255,190,80,.65),inset 0 0 8px rgba(255,190,80,.35)}
+  #cross .dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff3d6}
+  #cross.hot .ring{border-color:#9fe8c9;box-shadow:0 0 16px rgba(120,255,190,.9)}
+  #cross.hot{transform:scale(1.18)}
+
+  /* ---------- Bottom controls ---------- */
+  #controls{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;
+    padding:10px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(0deg,rgba(10,12,38,.72),rgba(10,12,38,0))}
+  #controls.on{display:block}
+  .ctl-row{display:flex;align-items:flex-end;gap:10px;max-width:1180px;margin:0 auto}
+  .ctl-hint{flex:1;font-size:13px;color:#dfe5ff;text-shadow:0 1px 6px rgba(0,0,0,.9);padding-bottom:8px;line-height:1.45}
+  .round-btn{width:56px;height:56px;border-radius:50%;background:rgba(22,26,66,.78);
+    border:1px solid rgba(255,205,110,.5);color:#ffe9b8;font-size:12px;font-weight:700;flex:none}
+  .round-btn:active{background:rgba(70,58,140,.9)}
+  #btn-note{width:118px;height:118px;border-radius:50%;flex:none;color:#3a2403;font-weight:800;font-size:17px;
+    background:radial-gradient(circle at 35% 30%,#fff3d6,#ffd97a 45%,#f0a63c 100%);
+    border:3px solid rgba(255,243,214,.9);box-shadow:0 0 34px rgba(255,190,80,.55),0 8px 24px rgba(0,0,0,.5)}
+  #btn-note:active{transform:scale(.95)}
+  #btn-note small{display:block;font-size:11px;font-weight:700;opacity:.75}
+
+  /* ---------- Panels ---------- */
+  .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+    padding:14px;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .overlay.hidden{display:none}
+  .card{width:min(640px,100%);max-height:100%;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(165deg,rgba(24,22,64,.92),rgba(12,14,44,.94));
+    border:1px solid rgba(255,205,110,.45);box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12);
+    padding:clamp(18px,4vw,34px);backdrop-filter:blur(10px)}
+  .feather{width:44px;height:44px;margin:0 auto 2px;display:block}
+  h1{margin:2px 0 2px;text-align:center;font-size:clamp(30px,7vw,46px);font-weight:600;color:#fff3d6;line-height:1.08}
+  .subtitle{text-align:center;color:#ffd97a;font-size:clamp(15px,3.6vw,19px);margin:0 0 12px;letter-spacing:.04em}
+  .intro{text-align:center;color:#e8ecff;font-size:15.5px;line-height:1.55;margin:0 auto 16px;max-width:520px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border-radius:16px;
+    padding:15px 18px;font-size:19px;font-weight:800;margin:9px 0;min-height:60px}
+  .btn-vr{background:linear-gradient(135deg,#ffb84d,#ff8a5c);color:#401f02;box-shadow:0 10px 30px rgba(255,150,70,.4)}
+  .btn-play{background:linear-gradient(135deg,#2ea88a,#1d7f9e);color:#eafff6;box-shadow:0 10px 30px rgba(40,180,160,.35)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:#ffe9b8;border:1px solid rgba(255,205,110,.45);font-size:16px;min-height:52px}
+  .btn:active{transform:scale(.985)}
+  .btn-row{display:flex;gap:9px}.btn-row .btn{flex:1}
+  .howto{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:16px;
+    padding:13px 16px;margin:14px 0 4px;font-size:14.5px;line-height:1.6;color:#eef1ff}
+  .howto b{color:#ffd97a}
+  .howto p{margin:5px 0}
+  #diag{margin-top:12px;background:rgba(6,8,30,.72);border:1px solid rgba(159,232,201,.35);
+    border-radius:14px;padding:11px 14px;font-size:13px;line-height:1.65;color:#cfd6ff}
+  #diag b{color:#9fe8c9}
+  #diag .bad{color:#ffb3a0}#diag .ok{color:#9fe8c9}
+  #vr-error{display:none;margin-top:11px;background:rgba(90,26,18,.85);border:1px solid #ff9a7a;
+    border-radius:14px;padding:12px 15px;font-size:14.5px;line-height:1.55;color:#ffe4da}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,205,110,.3);border-radius:16px;padding:12px;text-align:center}
+  .stat .v{font-size:30px;font-weight:800;color:#ffe9b8;font-variant-numeric:tabular-nums}
+  .stat .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#cfd6ff}
+  #rank{text-align:center;font-size:23px;color:#9fe8c9;margin:4px 0 2px}
+  #errbox{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;display:none;
+    background:rgba(90,10,10,.94);color:#ffe4da;border-radius:12px;padding:12px 14px;font-size:14px}
+  .floater{position:fixed;z-index:6;pointer-events:none;font-weight:800;color:#ffe9b8;
+    text-shadow:0 0 12px rgba(255,190,80,.9),0 2px 6px rgba(0,0,0,.8);transform:translate(-50%,-50%);white-space:nowrap}
+  @media (max-width:560px){
+    .card{padding:13px 16px}.feather{width:25px;height:25px}
+    h1{font-size:30px}.subtitle{font-size:15px;margin-bottom:5px}
+    .intro{font-size:13px;line-height:1.42;margin-bottom:8px}
+    .btn{min-height:48px;padding:8px 12px;font-size:16.5px;margin:5px 0}
+    .btn-ghost{min-height:44px;font-size:13.5px}
+    .howto{padding:8px 11px;margin:7px 0 2px;font-size:12px;line-height:1.44}
+    #diag{margin-top:8px;padding:8px 11px;font-size:11.5px;line-height:1.5}
+    .hud-box{min-width:60px;padding:5px 8px}.hud-box .val{font-size:19px}
+    #hud-level{font-size:13px}#hud-obj{font-size:11.5px}
+    #btn-note{width:104px;height:104px}
+    .ctl-hint{display:none}
+    .ctl-row{justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div class="hud-row">
+    <div class="hud-box"><div class="lab">Score</div><div class="val" id="h-score">0</div><div class="sub" id="h-combo">combo ×1,0</div></div>
+    <div id="hud-mid">
+      <div id="hud-level" class="serif">Niveau 1 — Aube sur la Yamuna</div>
+      <div id="hud-obj">Suis la fleur de lumière et joue sa note</div>
+      <div id="melody"></div>
+      <div id="timebar"><div id="timefill"></div></div>
+    </div>
+    <div class="hud-box"><div class="lab">Temps</div><div class="val" id="h-time">90</div><div class="sub" id="h-blooms">0 fleurs</div></div>
+  </div>
+</div>
+<div id="combo-pop" class="serif"></div>
+<div id="banner"><div class="b1 serif" id="banner-1"></div><div class="b2" id="banner-2"></div></div>
+<div id="cross"><div class="ring"></div><div class="dot"></div></div>
+
+<div id="controls">
+  <div class="ctl-row">
+    <button class="round-btn" id="btn-pause" aria-label="Pause">Pause</button>
+    <button class="round-btn" id="btn-sound" aria-label="Son">Son<br>oui</button>
+    <div class="ctl-hint">Vise la fleur qui brille, puis joue sa note.<br>Souris ou doigt pour regarder · clic, touche ou <b>Espace</b> pour jouer.</div>
+    <button class="round-btn" id="btn-vr-small" aria-label="Entrer en VR">VR</button>
+    <button id="btn-note">Jouer<small>la note</small></button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="overlay" id="menu">
+  <div class="card">
+    <svg class="feather" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3 C36 12 38 27 27 40 L24 45 L21 40 C10 27 12 12 24 3 Z" fill="#1d8f7a"/>
+      <ellipse cx="24" cy="20" rx="8.5" ry="11" fill="#155e8a"/>
+      <ellipse cx="24" cy="20" rx="5.5" ry="7.5" fill="#2ea88a"/>
+      <ellipse cx="24" cy="20" rx="2.8" ry="4.2" fill="#f0b84d"/>
+      <path d="M24 8 L24 44" stroke="#ffe9b8" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <h1 class="serif">Jardin de Krishna</h1>
+    <p class="subtitle serif">— flûte et fleurs —</p>
+    <p class="intro">Au crépuscule à Vrindavan, suis la fleur de lumière, joue sa note
+      à la flûte, et illumine le jardin, lotus après lotus.</p>
+    <button class="btn btn-vr" id="btn-vr">Entrer en VR</button>
+    <button class="btn btn-play" id="btn-play">Jouer sans casque</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btn-sound-menu">Son : oui</button>
+      <button class="btn btn-ghost" id="btn-export">Télécharger le jeu (HTML unique)</button>
+    </div>
+    <div class="howto">
+      <p><b>En VR (Quest) :</b> vise une fleur avec un contrôleur, <b>gâchette</b> pour jouer
+        sa note. Assis ou debout, sans te déplacer. Bouton latéral : pause.</p>
+      <p><b>Sans casque :</b> souris ou doigt pour regarder, clique/touche la fleur qui
+        brille — ou vise-la et appuie sur <b>Espace</b> / le bouton doré.</p>
+      <p><b>But :</b> terminer les mélodies des 5 niveaux avant la fin du temps ;
+        chaque niveau offre du temps en plus et illumine le jardin.</p>
+    </div>
+    <div id="vr-error" role="alert"></div>
+    <div id="diag"><b>Diagnostic VR</b><div id="diag-lines">Vérification en cours…</div></div>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay hidden" id="pause">
+  <div class="card">
+    <h1 class="serif">Pause</h1>
+    <p class="intro">Le jardin retient son souffle. La mélodie t’attend.</p>
+    <div id="pause-error" role="alert" style="display:none;margin:0 0 12px;background:rgba(90,26,18,.85);border:1px solid #ff9a7a;border-radius:14px;padding:12px 15px;font-size:14.5px;line-height:1.55;color:#ffe4da"></div>
+    <button class="btn btn-play" id="btn-resume">Reprendre</button>
+    <button class="btn btn-ghost" id="btn-restart-pause">Recommencer la partie</button>
+    <button class="btn btn-ghost" id="btn-menu-pause">Retour au menu</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="overlay hidden" id="end">
+  <div class="card">
+    <svg class="feather" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 3 C36 12 38 27 27 40 L24 45 L21 40 C10 27 12 12 24 3 Z" fill="#1d8f7a"/>
+      <ellipse cx="24" cy="20" rx="8.5" ry="11" fill="#155e8a"/>
+      <ellipse cx="24" cy="20" rx="5.5" ry="7.5" fill="#2ea88a"/>
+      <ellipse cx="24" cy="20" rx="2.8" ry="4.2" fill="#f0b84d"/>
+      <path d="M24 8 L24 44" stroke="#ffe9b8" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <h1 class="serif" id="end-title">La mélodie s’achève</h1>
+    <div id="rank" class="serif"></div>
+    <p class="intro" id="end-text"></p>
+    <div class="stats">
+      <div class="stat"><div class="v" id="s-score">0</div><div class="l">Score</div></div>
+      <div class="stat"><div class="v" id="s-blooms">0</div><div class="l">Fleurs écloses</div></div>
+      <div class="stat"><div class="v" id="s-combo">0</div><div class="l">Plus grand combo</div></div>
+      <div class="stat"><div class="v" id="s-acc">0 %</div><div class="l">Justesse</div></div>
+    </div>
+    <button class="btn btn-play" id="btn-again">Rejouer</button>
+    <button class="btn btn-ghost" id="btn-menu-end">Retour au menu</button>
+  </div>
+</div>
+
+<div id="errbox"></div>
+<script>
+"use strict";
+/* ================================================================
+   Jardin de Krishna VR — flûte et fleurs
+   Jeu WebXR autonome : aucun compte, aucune ressource externe.
+   Moteur WebGL maison (léger, pensé pour Quest et smartphone).
+   ================================================================ */
+var $=function(id){return document.getElementById(id)};
+window.addEventListener("error",function(e){
+  var b=$("errbox"); if(b){b.style.display="block";
+    b.textContent="Petit souci technique : "+(e.message||"erreur inconnue")+" — recharge la page si le jardin ne répond plus.";}
+});
+var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function lerp(a,b,t){return a+(b-a)*t}
+function rand(a,b){return a+Math.random()*(b-a)}
+function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
+
+/* ---------------- Matrice 4x4 (colonne-majeure) ---------------- */
+function mIdent(){return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]}
+function mMul(a,b){var o=new Array(16);
+  for(var c=0;c<4;c++)for(var r=0;r<4;r++){
+    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}
+  return o}
+function mPersp(fovy,asp,n,f){var t=1/Math.tan(fovy/2),o=new Array(16).fill(0);
+  o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o}
+function mLook(e,c,up){
+  var zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
+  var xx=up[1]*zz-up[2]*zy,xy=up[2]*zx-up[0]*zz,xz=up[0]*zy-up[1]*zx;
+  l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;
+  var yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+    -(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]}
+function mTRS(px,py,pz,rx,ry,rz,sx,sy,sz){
+  var cx=Math.cos(rx),sx2=Math.sin(rx),cy=Math.cos(ry),sy2=Math.sin(ry),cz=Math.cos(rz),sz2=Math.sin(rz);
+  var Rx=[1,0,0,0, 0,cx,sx2,0, 0,-sx2,cx,0, 0,0,0,1];
+  var Ry=[cy,0,-sy2,0, 0,1,0,0, sy2,0,cy,0, 0,0,0,1];
+  var Rz=[cz,sz2,0,0, -sz2,cz,0,0, 0,0,1,0, 0,0,0,1];
+  var m=mMul(Ry,mMul(Rx,Rz));
+  m[0]*=sx;m[1]*=sx;m[2]*=sx; m[4]*=sy;m[5]*=sy;m[6]*=sy; m[8]*=sz;m[9]*=sz;m[10]*=sz;
+  m[12]=px;m[13]=py;m[14]=pz; return m}
+function mInvRigid(m){
+  var o=mIdent();
+  o[0]=m[0];o[1]=m[4];o[2]=m[8]; o[4]=m[1];o[5]=m[5];o[6]=m[9]; o[8]=m[2];o[9]=m[6];o[10]=m[10];
+  var x=m[12],y=m[13],z=m[14];
+  o[12]=-(o[0]*x+o[4]*y+o[8]*z); o[13]=-(o[1]*x+o[5]*y+o[9]*z); o[14]=-(o[2]*x+o[6]*y+o[10]*z);
+  return o}
+function xform(m,p){return [
+  m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],
+  m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],
+  m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]]}
+function xdir(m,p){var v=[
+  m[0]*p[0]+m[4]*p[1]+m[8]*p[2],
+  m[1]*p[0]+m[5]*p[1]+m[9]*p[2],
+  m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+  var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l]}
+function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
+function vadd(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+function vscale(a,s){return [a[0]*s,a[1]*s,a[2]*s]}
+function vlen(a){return Math.hypot(a[0],a[1],a[2])}
+function vnorm(a){var l=vlen(a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
+function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function hex(c){return [parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255]}
+
+/* ---------------- WebGL ---------------- */
+var canvas=$("gl");
+var gl=canvas.getContext("webgl2",{antialias:true,alpha:false})||
+       canvas.getContext("webgl",{antialias:true,alpha:false});
+if(gl&&gl.getExtension)gl.getExtension("OES_element_index_uint");
+if(!gl){$("errbox").style.display="block";
+  $("errbox").textContent="WebGL n’est pas disponible sur cet appareil : le jardin ne peut pas s’afficher.";}
+var VS=[
+"attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute vec2 aUv;",
+"uniform mat4 uMVP;uniform mat4 uModel;",
+"varying vec3 vNor;varying vec3 vCol;varying vec2 vUv;varying vec3 vWorld;",
+"void main(){vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;",
+"vNor=normalize(mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor);",
+"vCol=aCol;vUv=aUv;gl_Position=uMVP*vec4(aPos,1.0);}"].join("\n");
+var FS=[
+"precision mediump float;",
+"varying vec3 vNor;varying vec3 vCol;varying vec2 vUv;varying vec3 vWorld;",
+"uniform vec3 uColor;uniform float uEmissive;uniform float uAlpha;uniform float uUnlit;",
+"uniform float uUseTex;uniform sampler2D uTex;uniform vec3 uCam;uniform float uGlow;",
+"void main(){",
+"vec3 base=vCol*uColor;",
+"if(uUseTex>0.5){vec4 t=texture2D(uTex,vUv);base=t.rgb;if(t.a<0.03)discard;}",
+"vec3 n=normalize(vNor);",
+"vec3 sunDir=normalize(vec3(-0.45,0.38,-0.8));",
+"float diff=max(dot(n,sunDir),0.0);",
+"float hemi=0.5+0.5*n.y;",
+"vec3 amb=mix(vec3(0.16,0.15,0.30),vec3(0.42,0.40,0.58),hemi)*(0.85+uGlow*0.55);",
+"vec3 sun=vec3(1.0,0.62,0.38)*diff*0.85;",
+"vec3 viewDir=normalize(uCam-vWorld);",
+"vec3 hv=normalize(sunDir+viewDir);",
+"float spec=pow(max(dot(n,hv),0.0),42.0)*0.28;",
+"vec3 col=base*(amb+sun)+spec*vec3(1.0,0.85,0.65)+base*uEmissive;",
+"col=mix(col,base*(0.92+uGlow*0.35)+base*uEmissive,uUnlit);",
+"float dist=length(uCam-vWorld);",
+"float fog=1.0-exp(-dist*0.011);",
+"col=mix(col,vec3(0.16,0.15,0.34),clamp(fog,0.0,0.82)*(1.0-uUnlit*0.55));",
+"gl_FragColor=vec4(col,uAlpha);}"].join("\n");
+var PVS=[
+"attribute vec3 aPos;attribute vec4 aCol;attribute float aSize;",
+"uniform mat4 uVP;uniform float uPointScale;varying vec4 vCol;",
+"void main(){vCol=aCol;vec4 mv=uVP*vec4(aPos,1.0);",
+"if(mv.w<0.15){gl_Position=vec4(3.0,3.0,3.0,1.0);gl_PointSize=1.0;}",
+"else{gl_Position=mv;gl_PointSize=clamp(aSize*uPointScale/mv.w,1.0,240.0);}}"].join("\n");
+var PFS=[
+"precision mediump float;varying vec4 vCol;",
+"void main(){vec2 d=gl_PointCoord-vec2(0.5);float r=length(d)*2.0;",
+"float a=smoothstep(1.0,0.05,r)*vCol.a;if(a<0.004)discard;",
+"gl_FragColor=vec4(vCol.rgb,a);}"].join("\n");
+function shader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));return s}
+function program(vs,fs){var p=gl.createProgram();
+  gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(p);return p}
+var prog=program(VS,FS), pprog=program(PVS,PFS);
+var U={},PU={};
+["uMVP","uModel","uColor","uEmissive","uAlpha","uUnlit","uUseTex","uTex","uCam","uGlow"].forEach(function(n){
+  U[n]=gl.getUniformLocation(prog,n)});
+["uVP","uPointScale"].forEach(function(n){PU[n]=gl.getUniformLocation(pprog,n)});
+var A={aPos:gl.getAttribLocation(prog,"aPos"),aNor:gl.getAttribLocation(prog,"aNor"),
+       aCol:gl.getAttribLocation(prog,"aCol"),aUv:gl.getAttribLocation(prog,"aUv")};
+var PA={aPos:gl.getAttribLocation(pprog,"aPos"),aCol:gl.getAttribLocation(pprog,"aCol"),
+        aSize:gl.getAttribLocation(pprog,"aSize")};
+
+/* ---------------- Géométries ---------------- */
+function geoBox(){var p=[],n=[],uv=[],idx=[];
+  var faces=[[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]],
+             [[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],
+             [[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]]];
+  faces.forEach(function(f,fi){var base=fi*4;
+    [[-0.5,-0.5],[0.5,-0.5],[0.5,0.5],[-0.5,0.5]].forEach(function(c){
+      p.push(f[0][0]*0.5+f[1][0]*c[0]+f[2][0]*c[1],
+             f[0][1]*0.5+f[1][1]*c[0]+f[2][1]*c[1],
+             f[0][2]*0.5+f[1][2]*c[0]+f[2][2]*c[1]);
+      n.push(f[0][0],f[0][1],f[0][2]);uv.push(c[0]+0.5,c[1]+0.5);});
+    idx.push(base,base+1,base+2,base,base+2,base+3);});
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoSphere(seg,ring){seg=seg||18;ring=ring||12;var p=[],n=[],uv=[],idx=[];
+  for(var j=0;j<=ring;j++){var phi=j/ring*Math.PI;
+    for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+      var x=Math.sin(phi)*Math.cos(th),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(th);
+      p.push(x*0.5,y*0.5,z*0.5);n.push(x,y,z);uv.push(i/seg,1-j/ring);}}
+  for(var j2=0;j2<ring;j2++)for(var i2=0;i2<seg;i2++){
+    var a=j2*(seg+1)+i2,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoCyl(seg,topR){seg=seg||14;topR=(topR===undefined?0.5:topR);
+  var p=[],n=[],uv=[],idx=[];
+  for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
+    p.push(c*0.5,-0.5,s*0.5);n.push(c,0,s);uv.push(i/seg,0);
+    p.push(c*topR,0.5,s*topR);n.push(c,0,s);uv.push(i/seg,1);}
+  for(var i2=0;i2<seg;i2++){var a=i2*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  var base=p.length/3;p.push(0,0.5,0);n.push(0,1,0);uv.push(0.5,0.5);
+  for(var i3=0;i3<seg;i3++){var th3=i3/seg*Math.PI*2,th4=(i3+1)/seg*Math.PI*2;
+    var b2=p.length/3;
+    p.push(Math.cos(th3)*topR,0.5,Math.sin(th3)*topR);n.push(0,1,0);uv.push(0,0);
+    p.push(Math.cos(th4)*topR,0.5,Math.sin(th4)*topR);n.push(0,1,0);uv.push(1,0);
+    idx.push(base,b2+1,b2);}
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoCone(seg){return geoCyl(seg||14,0.001)}
+function geoTorus(seg,tubeSeg,R,r){seg=seg||28;tubeSeg=tubeSeg||10;R=R||0.38;r=r||0.12;
+  var p=[],n=[],uv=[],idx=[];
+  for(var j=0;j<=tubeSeg;j++){var phi=j/tubeSeg*Math.PI*2;
+    for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+      var cx=Math.cos(th)*R,cy=Math.sin(th)*R;
+      var nx=Math.cos(th)*Math.cos(phi),ny=Math.sin(th)*Math.cos(phi),nz=Math.sin(phi);
+      p.push(cx+nx*r,cy+ny*r,nz*r);n.push(nx,ny,nz);uv.push(i/seg,j/tubeSeg);}}
+  for(var j2=0;j2<tubeSeg;j2++)for(var i2=0;i2<seg;i2++){
+    var a=j2*(seg+1)+i2,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoDisc(seg){seg=seg||36;var p=[0,0,0],n=[0,0,1],uv=[0.5,0.5],idx=[];
+  for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2;
+    p.push(Math.cos(th)*0.5,Math.sin(th)*0.5,0);n.push(0,0,1);
+    uv.push(Math.cos(th)*0.5+0.5,Math.sin(th)*0.5+0.5);}
+  for(var i2=1;i2<=seg;i2++)idx.push(0,i2,i2+1);
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoRing(seg,inner){seg=seg||40;inner=inner||0.34;var p=[],n=[],uv=[],idx=[];
+  for(var i=0;i<=seg;i++){var th=i/seg*Math.PI*2,c=Math.cos(th),s=Math.sin(th);
+    p.push(c*inner,s*inner,0);n.push(0,0,1);uv.push(0,0);
+    p.push(c*0.5,s*0.5,0);n.push(0,0,1);uv.push(1,1);}
+  for(var i2=0;i2<seg;i2++){var a=i2*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  return {p:p,n:n,uv:uv,idx:idx}}
+function geoPlane(){return {p:[-0.5,-0.5,0, 0.5,-0.5,0, 0.5,0.5,0, -0.5,0.5,0],
+  n:[0,0,1,0,0,1,0,0,1,0,0,1],uv:[0,0,1,0,1,1,0,1],idx:[0,1,2,0,2,3]}}
+var G={box:geoBox(),sphere:geoSphere(18,12),sphereLo:geoSphere(12,8),
+  cyl:geoCyl(14),cyl6:geoCyl(6),cone:geoCone(14),cone6:geoCone(6),cone4:geoCone(4),
+  torus:geoTorus(30,10,0.40,0.10),torusThin:geoTorus(36,8,0.46,0.04),
+  disc:geoDisc(40),ring:geoRing(44,0.36),plane:geoPlane()};
+
+function Builder(){this.p=[];this.n=[];this.c=[];this.uv=[];this.idx=[]}
+Builder.prototype.add=function(geo,m,color){
+  var base=this.p.length/3,col=typeof color==="string"?hex(color):color;
+  for(var i=0;i<geo.p.length;i+=3){
+    var wp=xform(m,[geo.p[i],geo.p[i+1],geo.p[i+2]]);
+    var wn=xdir(m,[geo.n[i],geo.n[i+1],geo.n[i+2]]);
+    this.p.push(wp[0],wp[1],wp[2]);this.n.push(wn[0],wn[1],wn[2]);
+    this.c.push(col[0],col[1],col[2]);
+    var vi=i/3;this.uv.push(geo.uv[vi*2],geo.uv[vi*2+1]);}
+  for(var j=0;j<geo.idx.length;j++)this.idx.push(geo.idx[j]+base);};
+Builder.prototype.mesh=function(){return makeMesh(this.p,this.n,this.c,this.uv,this.idx)};
+function makeMesh(p,n,c,uv,idx){
+  function buf(data){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b}
+  var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+  return {pb:buf(p),nb:buf(n),cb:buf(c),ub:buf(uv),ib:ib,count:idx.length}}
+function unitMesh(geo){var c=[];for(var i=0;i<geo.p.length/3;i++)c.push(1,1,1);
+  return makeMesh(geo.p,geo.n,c,geo.uv,geo.idx)}
+var M={};for(var k in G)M[k]=unitMesh(G[k]);
+/* ciel en dégradé (couleurs par sommet) */
+(function(){var geo=geoSphere(28,18),c=[];
+  var top=hex("#141a4d"),mid=hex("#4a2f6e"),low=hex("#c75b39"),bot=hex("#2a1e4a");
+  for(var i=0;i<geo.p.length;i+=3){var y=geo.p[i+1]*2,col;
+    if(y>0.25)col=[lerp(mid[0],top[0],ease((y-0.25)/0.75)),lerp(mid[1],top[1],ease((y-0.25)/0.75)),lerp(mid[2],top[2],ease((y-0.25)/0.75))];
+    else if(y>-0.08)col=[lerp(low[0],mid[0],ease((y+0.08)/0.33)),lerp(low[1],mid[1],ease((y+0.08)/0.33)),lerp(low[2],mid[2],ease((y+0.08)/0.33))];
+    else col=bot;
+    c.push(col[0],col[1],col[2]);}
+  M.sky=makeMesh(geo.p,geo.n,c,geo.uv,geo.idx);})();
+
+var camPos=[0,1.7,0], gardenGlow=0.25;
+function drawMesh(mesh,model,color,opts){
+  opts=opts||{};
+  var mvp=mMul(curVP,model);
+  gl.uniformMatrix4fv(U.uMVP,false,mvp);
+  gl.uniformMatrix4fv(U.uModel,false,model);
+  var col=typeof color==="string"?hex(color):(color||[1,1,1]);
+  gl.uniform3f(U.uColor,col[0],col[1],col[2]);
+  gl.uniform1f(U.uEmissive,opts.emissive||0);
+  gl.uniform1f(U.uAlpha,opts.alpha===undefined?1:opts.alpha);
+  gl.uniform1f(U.uUnlit,opts.unlit?1:0);
+  gl.uniform1f(U.uUseTex,opts.tex?1:0);
+  gl.uniform3f(U.uCam,camPos[0],camPos[1],camPos[2]);
+  gl.uniform1f(U.uGlow,gardenGlow);
+  if(opts.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,opts.tex);
+    gl.uniform1i(U.uTex,0);}
+  function attr(loc,buf,size){gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0)}
+  attr(A.aPos,mesh.pb,3);attr(A.aNor,mesh.nb,3);attr(A.aCol,mesh.cb,3);attr(A.aUv,mesh.ub,2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib);
+  if(opts.alpha!==undefined&&opts.alpha<1){gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+  if(opts.additive){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);}
+  if(opts.back){gl.cullFace(gl.FRONT)}else{gl.cullFace(gl.BACK)}
+  if(opts.double){gl.disable(gl.CULL_FACE)}else{gl.enable(gl.CULL_FACE)}
+  gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0);
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+}
+var curVP=mIdent();
+/* cylindre entre deux points */
+function tube(a,b,r,color,opts){
+  var d=vsub(b,a),len=vlen(d);if(len<0.0001)return;
+  var mid=vscale(vadd(a,b),0.5),dir=vscale(d,1/len);
+  var up=Math.abs(dir[1])>0.92?[1,0,0]:[0,1,0];
+  var x=vnorm(vcross(up,dir)),z=vcross(dir,x);
+  var m=[x[0]*r*2,x[1]*r*2,x[2]*r*2,0, dir[0]*len,dir[1]*len,dir[2]*len,0,
+         z[0]*r*2,z[1]*r*2,z[2]*r*2,0, mid[0],mid[1],mid[2],1];
+  drawMesh(M.cyl,m,color,opts);}
+
+/* ---------------- Particules ---------------- */
+var PMAX=1400,parts=[];
+var pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*4),pSize=new Float32Array(PMAX);
+var pBufPos=gl.createBuffer(),pBufCol=gl.createBuffer(),pBufSize=gl.createBuffer();
+function spawnP(pos,vel,life,color,size,grav,drag){
+  if(parts.length>=PMAX)parts.shift();
+  parts.push({p:pos.slice(),v:vel.slice(),life:life,max:life,c:color,size:size,
+    grav:grav||0,drag:drag||0});}
+function burst(pos,color,n,speed,life,size,up){
+  for(var i=0;i<n;i++){var th=rand(0,Math.PI*2),ph=rand(-0.6,1.1),s=rand(0.3,1)*speed;
+    spawnP(pos,[Math.cos(th)*Math.cos(ph)*s,Math.sin(ph)*s+(up||0.4),Math.sin(th)*Math.cos(ph)*s],
+      rand(0.6,1)*life,color,rand(0.6,1.3)*size,-0.55,1.4);}}
+function updateParts(dt){
+  for(var i=parts.length-1;i>=0;i--){var q=parts[i];q.life-=dt;
+    if(q.life<=0){parts.splice(i,1);continue}
+    q.v[1]+=q.grav*dt;
+    var dr=Math.max(0,1-q.drag*dt);q.v=vscale(q.v,dr);
+    q.p=vadd(q.p,vscale(q.v,dt));}}
+function drawPoints(list,vp){ /* list: {p,c:[r,g,b,a],size} */
+  var n=Math.min(list.length,PMAX);if(!n)return;
+  for(var i=0;i<n;i++){var q=list[i];
+    pPos[i*3]=q.p[0];pPos[i*3+1]=q.p[1];pPos[i*3+2]=q.p[2];
+    pCol[i*4]=q.c[0];pCol[i*4+1]=q.c[1];pCol[i*4+2]=q.c[2];pCol[i*4+3]=q.c[3];
+    pSize[i]=q.size;}
+  gl.useProgram(pprog);
+  gl.uniformMatrix4fv(PU.uVP,false,vp);
+  gl.uniform1f(PU.uPointScale,gl.getParameter(gl.VIEWPORT)[3]*0.62);
+  function attr(loc,buf,data,size){gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0)}
+  attr(PA.aPos,pBufPos,pPos.subarray(0,n*3),3);
+  attr(PA.aCol,pBufCol,pCol.subarray(0,n*4),4);
+  attr(PA.aSize,pBufSize,pSize.subarray(0,n),1);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+  gl.drawArrays(gl.POINTS,0,n);
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);
+  gl.disableVertexAttribArray(PA.aPos);gl.disableVertexAttribArray(PA.aCol);
+  gl.disableVertexAttribArray(PA.aSize);
+  gl.useProgram(prog);}
+function drawParticles(vp){
+  var list=parts.map(function(q){var t=q.life/q.max;
+    return {p:q.p,c:[q.c[0],q.c[1],q.c[2],Math.min(1,t*1.6)*0.95],size:q.size*0.16*(0.5+t*0.7)}});
+  drawPoints(list,vp);}
+
+/* ================================================================
+   LE JARDIN — décor statique fusionné en un seul maillage
+   ================================================================ */
+var lampPos=[], bannerPoles=[], stars=[];
+function builderTube(b,a,bb,r,color){
+  var d=vsub(bb,a),len=vlen(d);if(len<0.0001)return;
+  var mid=vscale(vadd(a,bb),0.5),dir=vscale(d,1/len);
+  var up=Math.abs(dir[1])>0.92?[1,0,0]:[0,1,0];
+  var x=vnorm(vcross(up,dir)),z=vcross(dir,x);
+  var m=[x[0]*r*2,x[1]*r*2,x[2]*r*2,0, dir[0]*len,dir[1]*len,dir[2]*len,0,
+         z[0]*r*2,z[1]*r*2,z[2]*r*2,0, mid[0],mid[1],mid[2],1];
+  b.add(G.cyl,m,color);}
+function garland(b,a,bb,sag,n){
+  for(var i=0;i<=n;i++){var t=i/n;
+    var p=[lerp(a[0],bb[0],t),lerp(a[1],bb[1],t)-Math.sin(t*Math.PI)*sag,lerp(a[2],bb[2],t)];
+    b.add(G.sphereLo,mTRS(p[0],p[1],p[2],0,0,0,0.13,0.13,0.13),
+      i%3===0?"#ffcf5c":(i%3===1?"#f08a2e":"#e85d75"));}}
+function tree(b,x,z,s,lean){
+  var top=[x+lean*s,3.4*s,z];
+  builderTube(b,[x,0,z],[x+lean*0.4*s,1.8*s,z],0.17*s,"#4a3226");
+  builderTube(b,[x+lean*0.4*s,1.8*s,z],top,0.12*s,"#54382a");
+  var branches=[[1.5,4.3,0.4],[-1.4,4.5,-0.3],[0.5,4.9,-1.2],[-0.6,4.8,1.1],[0.1,5.3,0]];
+  branches.forEach(function(br){
+    var end=[top[0]+br[0]*s,br[1]*s,z+br[2]*s];
+    builderTube(b,top,end,0.06*s,"#4a3226");
+    b.add(G.sphere,mTRS(end[0],end[1]+0.35*s,end[2],0,rand(0,3),0,2.5*s,1.7*s,2.5*s),
+      ["#2a6a44","#33754c","#245c3c"][Math.floor(rand(0,3))]);
+    for(var i=0;i<7;i++){ /* fleurs de kadamba pendantes, rondes et dorées */
+      var a=rand(0,Math.PI*2),rr=rand(0.5,1.25)*s;
+      b.add(G.sphereLo,mTRS(end[0]+Math.cos(a)*rr,end[1]-rand(0.15,0.75)*s,end[2]+Math.sin(a)*rr,
+        0,0,0,0.17*s,0.17*s,0.17*s),i%2?"#f2c14e":"#e8a33d");}});}
+function temple(b,x,z,s,color){
+  b.add(G.box,mTRS(x,0.35*s,z,0,0,0,7*s,0.7*s,5*s),color);
+  b.add(G.box,mTRS(x,0.95*s,z,0,0,0,5.6*s,0.55*s,4.2*s),color);
+  for(var i=-2;i<=2;i++)
+    b.add(G.cyl,mTRS(x+i*1.15*s,2.1*s,z+1.7*s,0,0,0,0.34*s,1.9*s,0.34*s),color);
+  b.add(G.box,mTRS(x,3.25*s,z,0,0,0,6.2*s,0.5*s,4.6*s),color);
+  for(var j=0;j<5;j++){var w=(3.4-j*0.55)*s;
+    b.add(G.box,mTRS(x,(3.9+j*0.62)*s,z-0.4*s,0,j%2?0.0:0,0,w,0.66*s,w*0.82),color);}
+  b.add(G.cone,mTRS(x,7.5*s,z-0.4*s,0,0,0,0.8*s,1.1*s,0.8*s),"#c98f3d");
+  b.add(G.sphereLo,mTRS(x,8.15*s,z-0.4*s,0,0,0,0.34*s,0.34*s,0.34*s),"#ffd97a");
+  b.add(G.plane,mTRS(x,1.95*s,z+2.12*s,0,0,0,1.5*s,1.9*s,1),"#2a1a3e");}
+var staticMesh=(function(){
+  var b=new Builder(),i,a,x,z;
+  /* sol et pelouse */
+  b.add(G.disc,mTRS(0,-0.02,-6,-Math.PI/2,0,0,190,190,1),"#1d3329");
+  b.add(G.disc,mTRS(0,0.005,-7,-Math.PI/2,0,0,62,52,1),"#27513a");
+  b.add(G.disc,mTRS(0,0.012,-6,-Math.PI/2,0,0,34,30,1),"#2d5c40");
+  /* la Yamuna */
+  b.add(G.plane,mTRS(0,0.03,-21.5,-Math.PI/2,0,0,190,12,1),"#22497e");
+  b.add(G.plane,mTRS(0,0.045,-21.5,-Math.PI/2,0,0,190,5.5,1),"#2a5896");
+  b.add(G.plane,mTRS(0,0.02,-28.5,-Math.PI/2,0,0,190,4,1),"#1e4034");
+  /* terrasse du joueur */
+  b.add(G.cyl,mTRS(0,0.10,0,0,0,0,7.2,0.22,7.2),"#8a7a68");
+  b.add(G.cyl,mTRS(0,0.215,0,0,0,0,6.5,0.03,6.5),"#a08a70");
+  b.add(G.torusThin,mTRS(0,0.24,0,Math.PI/2,0,0,5.4,5.4,0.5),"#c98f3d");
+  b.add(G.torusThin,mTRS(0,0.24,0,Math.PI/2,0,0,3.6,3.6,0.5),"#7a5a8e");
+  b.add(G.disc,mTRS(0,0.235,0,-Math.PI/2,0,0,1.7,1.7,1),"#b3543e");
+  /* balustrade (ouverte vers le jardin) */
+  var posts=[];
+  for(i=0;i<26;i++){a=i/26*Math.PI*2;
+    if(Math.sin(a)<-0.55&&Math.abs(Math.cos(a))<0.86)continue; /* ouverture devant */
+    x=Math.cos(a)*3.35;z=Math.sin(a)*3.35;posts.push([x,z]);
+    b.add(G.cyl,mTRS(x,0.62,z,0,0,0,0.13,0.85,0.13),"#9a8468");
+    b.add(G.sphereLo,mTRS(x,1.10,z,0,0,0,0.19,0.19,0.19),"#c98f3d");}
+  for(i=0;i<posts.length-1;i++){
+    var p1=posts[i],p2=posts[i+1];
+    if(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])<1.2)
+      builderTube(b,[p1[0],1.02,p1[1]],[p2[0],1.02,p2[1]],0.045,"#8a6a4a");}
+  /* jardinière de la fleur centrale */
+  b.add(G.cyl,mTRS(0,0.28,-6.2,0,0,0,1.05,0.56,1.05),"#a8542e");
+  b.add(G.torus,mTRS(0,0.56,-6.2,Math.PI/2,0,0,1.12,1.12,0.7),"#c9743e");
+  b.add(G.cyl,mTRS(0,0.55,-6.2,0,0,0,0.92,0.06,0.92),"#3a2a20");
+  /* chemin de pierres vers la rivière */
+  for(i=0;i<9;i++){z=-3.9-i*1.45;x=Math.sin(i*1.3)*0.35;
+    b.add(G.cyl,mTRS(x,0.05,z,0,rand(0,3),0,1.55,0.10,1.15),
+      i%2?"#9a8a76":"#8a7a68");}
+  /* bassins aux lotus */
+  [[-6.6,-7.6],[6.6,-7.6]].forEach(function(pond){
+    b.add(G.disc,mTRS(pond[0],0.06,pond[1],-Math.PI/2,0,0,7.4,4.9,1),"#1d4e7a");
+    b.add(G.disc,mTRS(pond[0],0.075,pond[1],-Math.PI/2,0,0,6.4,4.1,1),"#27639c");
+    for(var j=0;j<16;j++){var th=j/16*Math.PI*2;
+      b.add(G.sphereLo,mTRS(pond[0]+Math.cos(th)*3.65,0.10,pond[1]+Math.sin(th)*2.42,
+        0,rand(0,3),0,rand(0.45,0.7),0.30,rand(0.4,0.6)),"#7a6a5c");}});
+  /* parterres de fleurs */
+  [[-4.6,-4.4],[4.6,-4.4],[-8.6,-11.5],[8.6,-11.5],[0,-13.8],[-9.8,-6],[9.8,-6]].forEach(function(bed){
+    b.add(G.cyl,mTRS(bed[0],0.09,bed[1],0,0,0,3.6,0.18,2.5),"#4a3428");
+    b.add(G.torus,mTRS(bed[0],0.16,bed[1],Math.PI/2,0,0,3.7,2.6,0.55),"#7a6a5c");});
+  /* arche fleurie vers la Yamuna */
+  [-2.6,2.6].forEach(function(px){
+    b.add(G.cyl,mTRS(px,2.1,-15.5,0,0,0,0.55,4.2,0.55),"#a08a70");
+    b.add(G.box,mTRS(px,4.35,-15.5,0,0,0,0.95,0.4,0.95),"#c98f3d");
+    b.add(G.box,mTRS(px,0.35,-15.5,0,0,0,1.0,0.7,1.0),"#8a7a68");});
+  for(i=0;i<=10;i++){var t=i/10,ang=Math.PI*(1-t);
+    b.add(G.box,mTRS(Math.cos(ang)*2.6,4.5+Math.sin(ang)*1.55,-15.5,0,0,ang-Math.PI/2,0.85,0.42,0.7),"#a08a70");}
+  b.add(G.disc,mTRS(0,5.55,-15.05,0,0,0,1.15,1.15,1),"#155e8a");
+  b.add(G.disc,mTRS(0,5.55,-15.02,0,0,0,0.78,0.78,1),"#2ea88a");
+  b.add(G.disc,mTRS(0,5.55,-14.99,0,0,0,0.40,0.40,1),"#f0b84d");
+  garland(b,[-2.6,4.5,-15.1],[0,5.9,-15.1],0.55,11);
+  garland(b,[0,5.9,-15.1],[2.6,4.5,-15.1],0.55,11);
+  /* arbres kadamba */
+  tree(b,-9.5,-6,1.15,0.25);tree(b,9.5,-6,1.15,-0.25);
+  tree(b,-13,-13,1.35,0.2);tree(b,13,-13,1.35,-0.2);
+  tree(b,-7.5,4.5,1.0,0.3);tree(b,7.5,4.5,1.0,-0.3);
+  tree(b,-18,-20,1.5,0.2);tree(b,18,-20,1.5,-0.2);
+  tree(b,-24,-30,1.7,0.15);tree(b,24,-30,1.7,-0.15);
+  tree(b,0,10,1.25,0.1);tree(b,-15,6,1.2,0.25);tree(b,15,6,1.2,-0.25);
+  /* temples sur l’autre rive */
+  temple(b,-15,-40,1.25,"#5a4a72");temple(b,16,-42,1.05,"#65537e");
+  temple(b,0,-48,0.8,"#4e4066");
+  /* collines lointaines */
+  for(i=0;i<14;i++){a=i/14*Math.PI*2+0.2;
+    var rr=rand(72,95);
+    b.add(G.cone,mTRS(Math.cos(a)*rr,rand(4,8),Math.sin(a)*rr-14,0,rand(0,3),0,
+      rand(34,52),rand(15,26),rand(30,44)),i%2?"#2c2a55":"#352f63");}
+  /* balançoire fleurie (jhula) à droite */
+  (function(){var cx=8.6,cz=-2.2,ry=-0.5;
+    function L(px,py,pz){var c=Math.cos(ry),s=Math.sin(ry);
+      return [cx+px*c+pz*s,py,cz-px*s+pz*c];}
+    [[-1.5,-0.7],[1.5,-0.7],[-1.5,0.7],[1.5,0.7]].forEach(function(p){
+      builderTube(b,L(p[0],0,p[1]),L(p[0]*0.82,3.1,p[1]*0.6),0.07,"#6a4a30");});
+    builderTube(b,L(-1.35,3.1,0),L(1.35,3.1,0),0.06,"#6a4a30");
+    var seat=L(0,0.95,0);
+    b.add(G.box,mTRS(seat[0],seat[1],seat[2],0,ry,0,2.2,0.14,0.85),"#8a5a34");
+    b.add(G.box,mTRS(seat[0],seat[1]+0.32,seat[2]+0.3,0,ry,0,2.2,0.55,0.12),"#a83e5e");
+    [-0.95,0.95].forEach(function(px){
+      builderTube(b,L(px,3.1,0),L(px,1.0,0.32),0.025,"#c9a86a");
+      builderTube(b,L(px,3.1,0),L(px,1.0,-0.32),0.025,"#c9a86a");});
+    garland(b,L(-1.35,3.15,0),L(1.35,3.15,0),0.4,13);})();
+  /* lanternes de pierre */
+  [[-2.4,-6],[2.4,-6],[-3.4,-10.5],[3.4,-10.5],[-2.2,-13.6],[2.2,-13.6]].forEach(function(p){
+    b.add(G.cyl,mTRS(p[0],0.45,p[1],0,0,0,0.30,0.9,0.30),"#8a7a68");
+    b.add(G.box,mTRS(p[0],1.12,p[1],0,0.4,0,0.62,0.5,0.62),"#a08a70");
+    b.add(G.cone4,mTRS(p[0],1.55,p[1],0,Math.PI/4,0,0.95,0.42,0.95),"#6a5a4c");
+    lampPos.push([p[0],1.12,p[1]]);});
+  /* lampes à huile (diyas) le long du chemin et des bassins */
+  for(i=0;i<10;i++){z=-4.2-i*1.25;
+    [-1.35,1.35].forEach(function(off){
+      var lx=off+Math.sin(i*1.3)*0.3;
+      b.add(G.cyl,mTRS(lx,0.10,z,0,0,0,0.34,0.14,0.34),"#a8542e");
+      lampPos.push([lx,0.24,z]);});}
+  [[-6.6,-7.6],[6.6,-7.6]].forEach(function(pond){
+    for(var j=0;j<8;j++){var th=j/8*Math.PI*2+0.4;
+      var lx=pond[0]+Math.cos(th)*3.15,lz=pond[1]+Math.sin(th)*2.05;
+      b.add(G.cyl,mTRS(lx,0.10,lz,0,0,0,0.32,0.13,0.32),"#a8542e");
+      lampPos.push([lx,0.23,lz]);}});
+  /* mâts à bannières */
+  [[-5.6,-3.2],[5.6,-3.2],[-10.5,-9.5],[10.5,-9.5],[-4.2,-14.6],[4.2,-14.6],
+   [-6.2,3.4],[6.2,3.4]].forEach(function(p,idx){
+    b.add(G.cyl,mTRS(p[0],2.3,p[1],0,0,0,0.11,4.6,0.11),"#6a4a30");
+    b.add(G.sphereLo,mTRS(p[0],4.72,p[1],0,0,0,0.22,0.22,0.22),"#ffd97a");
+    bannerPoles.push({p:[p[0],4.45,p[1]],phase:idx*1.37,
+      color:["#f08a2e","#1d8f7a","#c94f7c","#f2c14e"][idx%4]});});
+  /* buissons fleuris et herbes */
+  for(i=0;i<46;i++){a=rand(0,Math.PI*2);var r2=rand(5,19);
+    x=Math.cos(a)*r2;z=-6+Math.sin(a)*r2*0.72;
+    if(Math.abs(x)<2.2&&z<-3)continue;
+    b.add(G.sphere,mTRS(x,0.42,z,0,rand(0,3),0,rand(1.1,2.1),rand(0.7,1.1),rand(1.1,2.1)),
+      ["#1f4d33","#27603d","#2d6a44"][i%3]);
+    for(var j2=0;j2<5;j2++)
+      b.add(G.sphereLo,mTRS(x+rand(-0.7,0.7),rand(0.55,0.95),z+rand(-0.7,0.7),0,0,0,0.13,0.13,0.13),
+        ["#e85d75","#f2c14e","#f6e3f4","#f08a2e"][j2%4]);}
+  for(i=0;i<340;i++){a=rand(0,Math.PI*2);var r3=rand(3.8,21);
+    x=Math.cos(a)*r3;z=-6+Math.sin(a)*r3*0.75;
+    if(Math.abs(x)<1.6&&z<-3&&z>-17)continue;
+    b.add(G.cone6,mTRS(x,0.22,z,rand(-0.18,0.18),rand(0,3),rand(-0.18,0.18),
+      rand(0.16,0.30),rand(0.30,0.55),rand(0.16,0.30)),i%3?"#357a4e":"#438a58");}
+  /* nénuphars décoratifs */
+  [[-6.6,-7.6],[6.6,-7.6]].forEach(function(pond){
+    for(var j=0;j<9;j++){var th=rand(0,Math.PI*2),rr=rand(0.6,2.6);
+      b.add(G.disc,mTRS(pond[0]+Math.cos(th)*rr,0.10,pond[1]+Math.sin(th)*rr*0.6,
+        -Math.PI/2,0,rand(0,3),rand(0.55,0.95),rand(0.55,0.95),1),"#2d7d4e");}});
+  return b.mesh();
+})();
+/* étoiles */
+for(var si=0;si<420;si++){var sa=rand(0,Math.PI*2),se=rand(0.10,1.35),sr=105;
+  stars.push({p:[Math.cos(sa)*Math.cos(se)*sr,Math.sin(se)*sr,Math.sin(sa)*Math.cos(se)*sr],
+    c:[1,0.95,0.85,rand(0.35,1)],size:rand(0.30,0.85)});}
+
+/* ================================================================
+   LES FLEURS — la mélodie à faire éclore
+   ================================================================ */
+var PALETTES=[
+  {petal:"#f6a8c9",bud:"#c79bb4",center:"#ffd97a"},  /* rose lotus */
+  {petal:"#ffffff",bud:"#cfc9d8",center:"#f2c14e"},  /* blanc */
+  {petal:"#f08a2e",bud:"#c98d5a",center:"#ffe9b8"},  /* souci */
+  {petal:"#c94f7c",bud:"#a86a8a",center:"#ffd97a"},  /* magenta */
+  {petal:"#f2c14e",bud:"#c9b46a",center:"#b3543e"},  /* doré */
+  {petal:"#b79ced",bud:"#9a8fc0",center:"#fff3d6"},  /* violet */
+  {petal:"#7fd8c9",bud:"#7fb5ac",center:"#ffd97a"},  /* turquoise */
+  {petal:"#ff8a7a",bud:"#c98a7d",center:"#fff3d6"}]; /* corail */
+/* gamme pentatonique douce (do ré mi sol la) sur deux octaves */
+var SCALE=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25,783.99,880.00];
+var flowerDefs=[
+  /* parterres avant — niveau 1 */
+  {p:[-4.6,1.05,-4.4],type:"ground",pal:0,note:4},
+  {p:[4.6,1.05,-4.4],type:"ground",pal:2,note:5},
+  {p:[-3.5,0.85,-5.3],type:"ground",pal:3,note:3},
+  {p:[3.5,0.85,-5.3],type:"ground",pal:5,note:6},
+  {p:[0,0.95,-6.2],type:"ground",pal:4,note:5,center:true},
+  /* lotus des bassins — niveau 2 */
+  {p:[-6.6,0.55,-7.6],type:"lotus",pal:0,note:2},
+  {p:[6.6,0.55,-7.6],type:"lotus",pal:1,note:7},
+  {p:[-7.9,0.50,-6.7],type:"lotus",pal:1,note:4},
+  {p:[7.9,0.50,-6.7],type:"lotus",pal:0,note:5},
+  {p:[-5.4,0.50,-8.6],type:"lotus",pal:3,note:6},
+  {p:[5.4,0.50,-8.6],type:"lotus",pal:6,note:3},
+  /* parterres lointains — niveau 3 */
+  {p:[-8.6,1.15,-11.5],type:"ground",pal:6,note:1},
+  {p:[8.6,1.15,-11.5],type:"ground",pal:7,note:8},
+  {p:[0,1.25,-13.8],type:"ground",pal:1,note:5},
+  {p:[-9.8,1.0,-6],type:"ground",pal:5,note:2},
+  {p:[9.8,1.0,-6],type:"ground",pal:2,note:7},
+  {p:[-2.2,0.9,-11.8],type:"ground",pal:7,note:4},
+  {p:[2.2,0.9,-11.8],type:"ground",pal:0,note:6},
+  /* fleurs suspendues des kadambas et de l’arche — niveaux 4-5 */
+  {p:[-7.6,3.1,-6.4],type:"hang",pal:4,note:8},
+  {p:[7.6,3.1,-6.4],type:"hang",pal:4,note:9},
+  {p:[-2.6,3.6,-15.2],type:"hang",pal:3,note:6},
+  {p:[2.6,3.6,-15.2],type:"hang",pal:0,note:7},
+  {p:[0,4.6,-15.2],type:"hang",pal:4,note:9},
+  {p:[-6.4,2.7,3.2],type:"hang",pal:5,note:3},
+  {p:[6.4,2.7,3.2],type:"hang",pal:6,note:5}];
+var flowers=flowerDefs.map(function(d,i){
+  return {def:d,pos:d.p.slice(),type:d.type,pal:PALETTES[d.pal],note:d.note,
+    bloom:0,bloomTarget:0,phase:rand(0,Math.PI*2),wobble:0,idx:i,
+    scale:d.type==="lotus"?1.12:(d.type==="hang"?0.98:1.02),
+    radius:d.type==="lotus"?0.85:0.80};});
+function resetFlowers(){
+  flowers.forEach(function(f,i){
+    var open=(i===4)?0.15:((i%3===1)?0.8:0.22);
+    f.bloom=open;f.bloomTarget=open;f.wobble=0;});}
+resetFlowers();
+function flowerHead(f,t){
+  var sway=REDUCED?0.02:0.06;
+  return [f.pos[0]+Math.sin(t*0.9+f.phase)*sway,
+          f.pos[1]+Math.sin(t*1.3+f.phase*1.7)*sway*0.7,
+          f.pos[2]+Math.cos(t*0.7+f.phase)*sway];}
+function drawFlower(f,t,isTarget,golden){
+  var head=flowerHead(f,t),s=f.scale*(1+Math.sin(f.wobble*14)*0.10*Math.exp(-f.wobble*2.2));
+  var toPlayer=vnorm(vsub([0,1.7,0],head));
+  var n;
+  if(f.type==="lotus")n=vnorm([toPlayer[0]*0.35,1,toPlayer[2]*0.35]);
+  else if(f.type==="hang")n=vnorm([toPlayer[0],toPlayer[1]-0.25,toPlayer[2]]);
+  else n=vnorm([toPlayer[0]*0.6,0.85,toPlayer[2]*0.6]);
+  var t1=vnorm(vcross([0,1,0],n));if(vlen(t1)<0.1)t1=[1,0,0];
+  var t2=vcross(n,t1);
+  /* tige / support */
+  if(f.type==="ground")
+    tube([f.pos[0],0.12,f.pos[2]],head,0.035,"#2d6a44");
+  else if(f.type==="hang")
+    tube([f.pos[0],f.pos[1]+1.15,f.pos[2]],head,0.022,"#3a5a3a");
+  else drawMesh(M.disc,mTRS(head[0],0.11,head[2],-Math.PI/2,0,f.phase,1.15,1.15,1),"#2d7d4e");
+  /* feuille */
+  if(f.type==="ground"){
+    var leafP=vadd(vscale(vadd([f.pos[0],0.12,f.pos[2]],head),0.5),[0.16,0,0.05]);
+    drawMesh(M.sphereLo,mTRS(leafP[0],leafP[1],leafP[2],0.4,f.phase,0.5,0.42,0.07,0.20),"#357a4e");}
+  var bloom=ease(f.bloom);
+  var petalCol=golden?hex("#ffd97a"):
+    [lerp(hex(f.pal.bud)[0],hex(f.pal.petal)[0],bloom),
+     lerp(hex(f.pal.bud)[1],hex(f.pal.petal)[1],bloom),
+     lerp(hex(f.pal.bud)[2],hex(f.pal.petal)[2],bloom)];
+  var petals=f.type==="lotus"?8:7;
+  for(var i=0;i<petals;i++){
+    var ang=i/petals*Math.PI*2+f.phase;
+    var radial=vadd(vscale(t1,Math.cos(ang)),vscale(t2,Math.sin(ang)));
+    var tilt=lerp(1.05,0.12,bloom); /* fermé: pétales relevés ; ouvert: étalés */
+    var axis=vnorm(vadd(vscale(radial,Math.cos(tilt)),vscale(n,Math.sin(tilt))));
+    var center=vadd(head,vadd(vscale(radial,(0.10+0.20*bloom)*s),
+                              vscale(n,(0.10*(1-bloom)+0.015)*s)));
+    var width=vnorm(vcross(n,axis));
+    var thick=vcross(axis,width);
+    var len=(0.36+0.14*bloom)*s,wid=(0.21+0.05*bloom)*s,th=0.075*s;
+    var m=[axis[0]*len,axis[1]*len,axis[2]*len,0,
+           width[0]*wid,width[1]*wid,width[2]*wid,0,
+           thick[0]*th,thick[1]*th,thick[2]*th,0,
+           center[0],center[1],center[2],1];
+    drawMesh(M.sphereLo,m,petalCol,{emissive:isTarget?0.35:(golden?0.30:bloom*0.10)});}
+  /* cœur */
+  var heart=vadd(head,vscale(n,0.07*s));
+  drawMesh(M.sphereLo,mTRS(heart[0],heart[1],heart[2],0,0,0,0.30*s,0.24*s,0.30*s),
+    golden?"#fff3d6":f.pal.center,
+    {emissive:isTarget?1.15:(0.25+bloom*0.55)});
+  if(isTarget){
+    var pulse=1+Math.sin(t*4.2)*0.08;
+    var rn=toPlayer;
+    var rt1=vnorm(vcross([0,1,0],rn));if(vlen(rt1)<0.1)rt1=[1,0,0];
+    var rt2=vcross(rn,rt1);
+    var ringM=[rt1[0]*0.98*s*pulse,rt1[1]*0.98*s*pulse,rt1[2]*0.98*s*pulse,0,
+               rt2[0]*0.98*s*pulse,rt2[1]*0.98*s*pulse,rt2[2]*0.98*s*pulse,0,
+               rn[0],rn[1],rn[2],0, head[0],head[1],head[2],1];
+    drawMesh(M.torusThin,ringM,"#ffe9b8",{emissive:0.85,alpha:0.85,double:true});
+    var ring2=[rt1[0]*1.28*s,rt1[1]*1.28*s,rt1[2]*1.28*s,0,
+               rt2[0]*1.28*s,rt2[1]*1.28*s,rt2[2]*1.28*s,0,
+               rn[0],rn[1],rn[2],0, head[0],head[1],head[2],1];
+    drawMesh(M.torusThin,ring2,"#9fe8c9",
+      {emissive:0.9,alpha:0.35+0.25*Math.sin(t*4.2),double:true,additive:true});
+    /* colonne de lumière */
+    drawMesh(M.cyl,mTRS(head[0],head[1]+1.5,head[2],0,0,0,0.38,3.1,0.38),
+      "#ffd97a",{emissive:0.7,alpha:0.035,additive:true,double:true});
+  }
+  return head;
+}
+
+/* ---------------- Paons stylisés ---------------- */
+function drawPeacock(x,z,ry,t,display){
+  var c=Math.cos(ry),s=Math.sin(ry);
+  function L(px,py,pz){return [x+px*c+pz*s,py,z-px*s+pz*c]}
+  var bob=Math.sin(t*1.6+x)*0.03;
+  /* queue en éventail */
+  var fan=display?1:0.45,base=L(0,0.72+bob,-0.42);
+  for(var i=0;i<9;i++){
+    var ang=(i-4)/4*0.95*fan;
+    var tip=L(Math.sin(ang)*1.55*fan,0.72+Math.cos(ang)*1.5*fan+bob,-0.62-Math.abs(i-4)*0.05);
+    tube(base,tip,0.028,"#1d7a6a");
+    var eye=vadd(tip,vscale(vsub(tip,base),0.06));
+    drawMesh(M.sphereLo,mTRS(eye[0],eye[1],eye[2],0,ry,ang,0.30,0.42,0.08),"#155e8a",
+      {emissive:0.35});
+    drawMesh(M.sphereLo,mTRS(eye[0],eye[1],eye[2],0,ry,ang,0.18,0.27,0.10),"#2ea88a",
+      {emissive:0.45});
+    drawMesh(M.sphereLo,mTRS(eye[0],eye[1],eye[2],0,ry,ang,0.09,0.15,0.12),"#f0b84d",
+      {emissive:0.6});}
+  /* corps, cou, tête */
+  var body=L(0,0.62+bob,0);
+  drawMesh(M.sphere,mTRS(body[0],body[1],body[2],0.25,ry,0,0.62,0.58,0.95),"#155e8a",
+    {emissive:0.18});
+  var chest=L(0,0.78+bob,0.34);
+  drawMesh(M.sphere,mTRS(chest[0],chest[1],chest[2],0,ry,0,0.46,0.62,0.46),"#1d8f9e",
+    {emissive:0.30});
+  var neckA=L(0,0.95+bob,0.42),neckB=L(0,1.42+bob,0.52),headP=L(0,1.62+bob,0.58);
+  tube(neckA,neckB,0.085,"#1d8f9e",{emissive:0.25});
+  tube(neckB,headP,0.070,"#2ea8b8",{emissive:0.30});
+  drawMesh(M.sphereLo,mTRS(headP[0],headP[1],headP[2],0,ry,0,0.27,0.29,0.34),"#1d8f9e",
+    {emissive:0.3});
+  var beak=L(0,1.58+bob,0.80);
+  drawMesh(M.cone,mTRS(beak[0],beak[1],beak[2],Math.PI/2,ry,0,0.11,0.30,0.11),"#8a7a68");
+  for(var j=-1;j<=1;j++){
+    var crestBase=L(j*0.05,1.76+bob,0.55),crestTip=L(j*0.13,2.02+bob,0.52);
+    tube(crestBase,crestTip,0.014,"#2ea88a");
+    drawMesh(M.sphereLo,mTRS(crestTip[0],crestTip[1],crestTip[2],0,0,0,0.09,0.12,0.05),
+      "#2ea8b8",{emissive:0.7});}
+  [-0.16,0.16].forEach(function(off){
+    var legTop=L(off,0.42,0.05),legBot=L(off,0.02,0.08);
+    tube(legTop,legBot,0.028,"#8a7a68");});
+}
+
+/* ---------------- Panneau 3D (texte lisible en VR) ---------------- */
+var panelCanvas=document.createElement("canvas");
+panelCanvas.width=1024;panelCanvas.height=340;
+var panelTex=gl.createTexture();
+function refreshPanelTexture(){
+  gl.bindTexture(gl.TEXTURE_2D,panelTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,panelCanvas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
+function drawPanel(lines,big){
+  var ctx=panelCanvas.getContext("2d");
+  ctx.clearRect(0,0,1024,340);
+  ctx.fillStyle="rgba(14,16,48,0.82)";
+  ctx.strokeStyle="rgba(255,205,110,0.9)";ctx.lineWidth=5;
+  var r=42;ctx.beginPath();
+  ctx.moveTo(14+r,14);ctx.lineTo(1010-r,14);ctx.quadraticCurveTo(1010,14,1010,14+r);
+  ctx.lineTo(1010,326-r);ctx.quadraticCurveTo(1010,326,1010-r,326);
+  ctx.lineTo(14+r,326);ctx.quadraticCurveTo(14,326,14,326-r);
+  ctx.lineTo(14,14+r);ctx.quadraticCurveTo(14,14,14+r,14);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  var y=big?86:70;
+  lines.forEach(function(ln,i){
+    ctx.font=(ln.bold?"700 ":"400 ")+(ln.size||44)+"px Georgia, serif";
+    ctx.fillStyle=ln.color||"#fff3d6";
+    ctx.shadowColor="rgba(0,0,0,0.7)";ctx.shadowBlur=8;
+    ctx.fillText(ln.text,512,y);
+    y+=(ln.size||44)*1.42;});
+  refreshPanelTexture();}
+
+/* ================================================================
+   SONS SYNTHÉTISÉS — flûte bansuri, bol, eau, oiseaux
+   ================================================================ */
+var AC=null,master=null,soundOn=true,ambientStarted=false;
+function initAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=soundOn?0.9:0;
+    var comp=AC.createDynamicsCompressor();
+    master.connect(comp);comp.connect(AC.destination);
+    startWater();
+  }catch(e){AC=null}}
+function setSound(on){soundOn=on;
+  $("btn-sound").innerHTML="Son<br>"+(on?"oui":"non");
+  $("btn-sound-menu").textContent="Son : "+(on?"oui":"non");
+  if(master)master.gain.linearRampToValueAtTime(on?0.9:0,AC.currentTime+0.25);}
+function noiseBuffer(){var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate);
+  var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;return buf}
+function startWater(){
+  if(ambientStarted||!AC)return;ambientStarted=true;
+  var src=AC.createBufferSource();src.buffer=noiseBuffer();src.loop=true;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
+  var g=AC.createGain();g.gain.value=0.016;
+  var lfo=AC.createOscillator();lfo.frequency.value=0.09;
+  var lfoG=AC.createGain();lfoG.gain.value=0.007;
+  lfo.connect(lfoG);lfoG.connect(g.gain);
+  src.connect(f);f.connect(g);g.connect(master);src.start();lfo.start();}
+function fluteNote(freq,vel,dur){
+  if(!AC||!soundOn)return;vel=vel||0.5;dur=dur||1.5;
+  var t0=AC.currentTime;
+  var g=AC.createGain();g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(vel*0.42,t0+0.07);
+  g.gain.setValueAtTime(vel*0.42,t0+dur*0.55);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=2400;f.Q.value=0.4;
+  /* vibrato doux, comme un souffle */
+  var vib=AC.createOscillator();vib.frequency.value=5.1;
+  var vibG=AC.createGain();vibG.gain.setValueAtTime(0,t0);
+  vibG.gain.linearRampToValueAtTime(freq*0.006,t0+0.35);
+  vib.connect(vibG);
+  [[1,1],[2,0.16],[3,0.045]].forEach(function(h){
+    var o=AC.createOscillator();o.type="sine";o.frequency.value=freq*h[0];
+    vibG.connect(o.frequency);
+    var og=AC.createGain();og.gain.value=h[1];
+    o.connect(og);og.connect(f);o.start(t0);o.stop(t0+dur+0.1);});
+  vib.start(t0);vib.stop(t0+dur+0.1);
+  /* souffle */
+  var ns=AC.createBufferSource();ns.buffer=noiseBuffer();
+  var nf=AC.createBiquadFilter();nf.type="bandpass";nf.frequency.value=freq*2;nf.Q.value=2.2;
+  var ng=AC.createGain();ng.gain.setValueAtTime(vel*0.05,t0);
+  ng.gain.exponentialRampToValueAtTime(0.0001,t0+dur*0.8);
+  ns.connect(nf);nf.connect(ng);ng.connect(master);
+  ns.start(t0);ns.stop(t0+dur);
+  /* écho léger du jardin */
+  var delay=AC.createDelay(1);delay.delayTime.value=0.27;
+  var fb=AC.createGain();fb.gain.value=0.28;
+  var wet=AC.createGain();wet.gain.value=0.20;
+  f.connect(g);g.connect(master);
+  g.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(master);}
+function bowl(freq,dur,vel){
+  if(!AC||!soundOn)return;freq=freq||196;dur=dur||3.2;vel=vel||0.30;
+  var t0=AC.currentTime;
+  [[1,1],[2.74,0.42],[5.43,0.16],[8.9,0.05]].forEach(function(h){
+    var o=AC.createOscillator();o.type="sine";o.frequency.value=freq*h[0];
+    var g=AC.createGain();g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vel*h[1],t0+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur*(h[0]===1?1:0.55));
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+0.1);});}
+function birdChirp(){
+  if(!AC||!soundOn)return;
+  var t0=AC.currentTime,base=rand(2400,3400),n=2+Math.floor(rand(0,3));
+  for(var i=0;i<n;i++){
+    var o=AC.createOscillator();o.type="sine";
+    var st=t0+i*0.16;
+    o.frequency.setValueAtTime(base,st);
+    o.frequency.exponentialRampToValueAtTime(base*rand(1.15,1.4),st+0.05);
+    o.frequency.exponentialRampToValueAtTime(base*0.92,st+0.11);
+    var g=AC.createGain();g.gain.setValueAtTime(0,st);
+    g.gain.linearRampToValueAtTime(0.028,st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+0.13);
+    o.connect(g);g.connect(master);o.start(st);o.stop(st+0.16);}}
+function softThud(){
+  if(!AC||!soundOn)return;var t0=AC.currentTime;
+  var o=AC.createOscillator();o.type="sine";
+  o.frequency.setValueAtTime(174,t0);
+  o.frequency.exponentialRampToValueAtTime(130,t0+0.35);
+  var g=AC.createGain();g.gain.setValueAtTime(0.10,t0);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+0.4);
+  o.connect(g);g.connect(master);o.start(t0);o.stop(t0+0.45);}
+
+/* ================================================================
+   PARTIE — mélodies guidées, niveaux, score, combo
+   ================================================================ */
+var LEVELS=[
+  {name:"Aube sur la Yamuna",notes:6,pool:5,time:0,desc:"Les fleurs des parterres s’éveillent"},
+  {name:"Lotus du matin",notes:8,pool:11,time:20,desc:"Les lotus des bassins répondent à la flûte"},
+  {name:"Danse des paons",notes:10,pool:18,time:20,desc:"Le jardin entier chante, jusqu’à l’arche fleurie"},
+  {name:"Clair de lune à Vrindavan",notes:12,pool:22,time:25,desc:"Les fleurs suspendues des kadambas s’illuminent"},
+  {name:"Flûte de l’aube éternelle",notes:14,pool:23,time:25,desc:"La grande mélodie du jardin de Krishna"}];
+var game={state:"menu",score:0,combo:0,maxCombo:0,level:1,timeLeft:90,
+  seq:[],seqIdx:0,blooms:0,shots:0,hits:0,perfects:0,elapsed:0,
+  targetSince:0,bannerT:0,comboPopT:0,endReason:""};
+var targetFlower=null,targetGolden=false;
+function mult(){return 1+Math.min(game.combo,24)*0.1}
+function fmtMult(){return "×"+mult().toFixed(1).replace(".",",")}
+function makeSequence(level){
+  var def=LEVELS[Math.min(level,LEVELS.length)-1];
+  var pool=flowers.slice(0,def.pool),seq=[],last=-1;
+  /* première note : la fleur centrale, facile à trouver */
+  if(level===1){seq.push(4);last=4;}
+  while(seq.length<def.notes){
+    var pick;
+    do{pick=pool[Math.floor(Math.random()*pool.length)].idx}while(pick===last);
+    seq.push(pick);last=pick;}
+  return seq;}
+function setTarget(){
+  targetFlower=game.seqIdx<game.seq.length?flowers[game.seq[game.seqIdx]]:null;
+  targetGolden=!!targetFlower&&(game.seqIdx===game.seq.length-1)&&game.level>=2;
+  game.targetSince=performance.now()/1000;
+  updateHUD();updatePanel();}
+function startLevel(level,announce){
+  game.level=level;game.seq=makeSequence(level);game.seqIdx=0;
+  var def=LEVELS[Math.min(level,LEVELS.length)-1];
+  gardenGlow=0.25+Math.min(level-1,5)*0.13;
+  if(announce)showBanner("Niveau "+level+" — "+def.name,def.desc);
+  setTarget();}
+function startGame(){
+  initAudio();
+  game.state="playing";game.score=0;game.combo=0;game.maxCombo=0;
+  game.timeLeft=90;game.blooms=0;game.shots=0;game.hits=0;game.perfects=0;
+  game.elapsed=0;parts.length=0;
+  yaw=0;pitch=-0.04;yawT=0;pitchT=-0.04;manualYaw=0;manualPitch=0;
+  pointer.px=innerWidth/2;pointer.py=innerHeight/2;pointer.seen=false;
+  resetFlowers();
+  $("menu").classList.add("hidden");$("end").classList.add("hidden");
+  $("pause").classList.add("hidden");
+  $("hud").classList.add("on");$("controls").classList.add("on");
+  if(!xrSession)$("cross").classList.add("on");
+  bowl(196,3.6,0.32);
+  setTimeout(function(){fluteNote(SCALE[4],0.4,1.6)},350);
+  startLevel(1,true);updateHUD();}
+function endGame(reason){
+  game.state="ended";game.endReason=reason;
+  targetFlower=null;
+  $("hud").classList.remove("on");$("controls").classList.remove("on");
+  $("cross").classList.remove("on");
+  var acc=game.shots?Math.round(game.hits/game.shots*100):0;
+  var won=reason==="win";
+  $("end-title").textContent=won?"Le jardin resplendit !":"La mélodie s’achève";
+  $("rank").textContent=
+    game.score>=9000?"Flûtiste de Vrindavan":
+    game.score>=6000?"Ami des lotus":
+    game.score>=3500?"Gardien de l’aube":
+    game.score>=1500?"Promeneur du crépuscule":"Première note du jardin";
+  $("end-text").textContent=won
+    ?"Les cinq mélodies sont terminées : chaque fleur du jardin est éclose et la Yamuna scintille sous la lune."
+    :"Le temps de la mélodie est écoulé, mais "+game.blooms+" fleurs gardent la lumière de ta flûte. Rejoue pour illuminer tout le jardin.";
+  $("s-score").textContent=game.score.toLocaleString("fr-FR");
+  $("s-blooms").textContent=game.blooms;
+  $("s-combo").textContent=game.maxCombo;
+  $("s-acc").textContent=acc+" %";
+  if(!xrSession)$("end").classList.remove("hidden");
+  bowl(147,4.5,0.34);
+  setTimeout(function(){[4,5,7,9].forEach(function(n,i){
+    setTimeout(function(){fluteNote(SCALE[n],0.42,1.8)},i*260);});},400);
+  updatePanel();}
+function pauseGame(){
+  if(game.state!=="playing")return;
+  game.state="paused";
+  if(!xrSession)$("pause").classList.remove("hidden");
+  updatePanel();}
+function resumeGame(){
+  if(game.state!=="paused")return;
+  initAudio();game.state="playing";
+  $("pause").classList.add("hidden");updatePanel();}
+function toMenu(){
+  game.state="menu";targetFlower=null;gardenGlow=0.35;
+  resetFlowers();
+  $("pause").classList.add("hidden");$("end").classList.add("hidden");
+  $("hud").classList.remove("on");$("controls").classList.remove("on");
+  $("cross").classList.remove("on");
+  if(!xrSession)$("menu").classList.remove("hidden");
+  updatePanel();}
+function showBanner(a,b){
+  $("banner-1").textContent=a;$("banner-2").textContent=b||"";
+  game.bannerT=3.4;}
+function comboPop(text){
+  var el=$("combo-pop");el.textContent=text;game.comboPopT=1.5;}
+function floater(x,y,text,size){
+  var el=document.createElement("div");el.className="floater serif";
+  el.textContent=text;el.style.left=x+"px";el.style.top=y+"px";
+  el.style.fontSize=(size||24)+"px";document.body.appendChild(el);
+  var t0=performance.now();
+  (function anim(){var t=(performance.now()-t0)/1300;
+    if(t>=1){el.remove();return}
+    el.style.opacity=String(1-t);
+    el.style.top=(y-t*64)+"px";
+    requestAnimationFrame(anim);})();}
+/* Rayon -> fleur la plus proche de l’axe (aide douce à la visée) */
+function pickFlower(origin,dir){
+  var best=null,bestScore=1e9,t=performance.now()/1000;
+  /* si la fleur de lumière est bien visée, elle gagne toujours :
+     une fleur alignée derrière elle ne vole pas la note */
+  if(targetFlower&&game.state==="playing"){
+    var th=flowerHead(targetFlower,t),tto=vsub(th,origin);
+    var talong=vdot(tto,dir);
+    if(talong>0.5){
+      var tperp=Math.sqrt(Math.max(0,vlen(tto)*vlen(tto)-talong*talong));
+      if(tperp<targetFlower.radius*1.25)return targetFlower;}}
+  flowers.forEach(function(f){
+    var head=flowerHead(f,t);
+    var to=vsub(head,origin),dist=vlen(to);
+    var along=vdot(to,dir);if(along<0.5)return;
+    var perp=Math.sqrt(Math.max(0,dist*dist-along*along));
+    var tol=f.radius*(f===targetFlower?1.9:1.35);
+    /* priorité douce à la fleur de lumière : une fleur alignée derrière
+       elle ne doit pas voler la note */
+    var score=perp*(f===targetFlower?0.30:1);
+    if(perp<tol&&score<bestScore){bestScore=score;best=f;}});
+  return best;}
+function playNoteAt(origin,dir,screenXY){
+  initAudio();
+  if(game.state==="menu"||game.state==="ended"){startGame();return}
+  if(game.state==="paused"){resumeGame();return}
+  if(game.state!=="playing")return;
+  game.shots++;
+  var f=pickFlower(origin,dir);
+  var t=performance.now()/1000;
+  if(f&&f===targetFlower){
+    game.hits++;game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);
+    var since=t-game.targetSince;
+    var perfect=since<2.6;
+    if(perfect)game.perfects++;
+    var base=targetGolden?300:120;
+    var pts=Math.round((base+(perfect?60:0))*mult()/10)*10;
+    game.score+=pts;game.blooms++;
+    f.bloomTarget=1;f.wobble=0.001;
+    var head=flowerHead(f,t);
+    burst(head,targetGolden?hex("#ffd97a"):hex(f.pal.petal),
+      REDUCED?16:42,1.5,1.5,1.15,0.9);
+    burst(head,hex("#fff3d6"),REDUCED?6:16,0.8,1.1,0.8,1.1);
+    fluteNote(SCALE[f.note],targetGolden?0.62:0.52,targetGolden?2.2:1.6);
+    if(targetGolden)bowl(294,2.6,0.18);
+    gardenGlow=Math.min(1,gardenGlow+0.012);
+    if(screenXY&&!xrSession)
+      floater(screenXY[0],screenXY[1]-34,(perfect?"Harmonie parfaite  +":"+")+pts,perfect?26:23);
+    if(game.combo>0&&game.combo%8===0)
+      comboPop("Combo "+game.combo+"  ·  "+fmtMult());
+    game.seqIdx++;
+    if(game.seqIdx>=game.seq.length){
+      /* mélodie terminée */
+      if(game.level>=LEVELS.length){updateHUD();endGame("win");return}
+      var bonus=LEVELS[game.level].time;
+      game.timeLeft+=bonus;game.score+=250*game.level;
+      bowl(220,3.4,0.30);
+      [5,7,9].forEach(function(n,i){
+        setTimeout(function(){fluteNote(SCALE[n],0.45,1.7)},i*220);});
+      flowers.forEach(function(fl,i){
+        if(i%3===0)burst(flowerHead(fl,t),hex(fl.pal.petal),10,1.0,1.4,0.9,0.8);});
+      startLevel(game.level+1,true);
+      comboPop("Mélodie terminée  ·  +"+bonus+" s");
+    }else setTarget();
+  }else if(f){
+    /* autre fleur : elle répond doucement, sans punition */
+    game.combo=0;f.wobble=0.001;
+    if(f.bloomTarget<0.55)f.bloomTarget=0.55;
+    burst(flowerHead(f,t),hex(f.pal.petal),10,0.7,1.0,0.75,0.6);
+    fluteNote(SCALE[f.note],0.30,1.1);
+    if(screenXY&&!xrSession)
+      floater(screenXY[0],screenXY[1]-30,"Suis la fleur de lumière",18);
+  }else{
+    game.combo=0;
+    fluteNote(SCALE[2+Math.floor(rand(0,4))],0.22,0.9);
+    softThud();
+    var far=vadd(origin,vscale(dir,9));
+    burst(far,hex("#b79ced"),7,0.5,0.9,0.65,0.4);
+  }
+  updateHUD();updatePanel();}
+function updateGame(dt){
+  /* éclosions progressives */
+  flowers.forEach(function(f){
+    f.bloom+=(f.bloomTarget-f.bloom)*Math.min(1,dt*2.6);
+    if(f.wobble>0)f.wobble+=dt;});
+  if(game.state==="playing"){
+    game.elapsed+=dt;game.timeLeft-=dt;
+    if(game.timeLeft<=10.05&&game.timeLeft+dt>10.05)bowl(174,2.4,0.2);
+    if(game.timeLeft<=0){game.timeLeft=0;updateHUD();endGame("time");return}
+    $("timefill").style.width=clamp(game.timeLeft/120*100,0,100)+"%";
+    if(Math.ceil(game.timeLeft)!==updateGame._lastSec){
+      updateGame._lastSec=Math.ceil(game.timeLeft);updateHUD();updatePanel();}
+  }
+  /* bannières et combo (DOM) */
+  if(game.bannerT>0){game.bannerT-=dt;
+    var bo=clamp(Math.min(game.bannerT,3.4-game.bannerT)*2.2,0,1);
+    $("banner").style.opacity=String(xrSession?0:bo);}
+  else $("banner").style.opacity="0";
+  if(game.comboPopT>0){game.comboPopT-=dt;
+    $("combo-pop").style.opacity=String(clamp(game.comboPopT,0,1)*(xrSession?0:1));}
+  else $("combo-pop").style.opacity="0";
+  updateParts(dt);
+}
+function updateHUD(){
+  $("h-score").textContent=game.score.toLocaleString("fr-FR");
+  $("h-combo").textContent="combo "+game.combo+" · "+fmtMult();
+  $("h-time").textContent=Math.ceil(game.timeLeft);
+  $("h-blooms").textContent=game.blooms+" fleurs";
+  var def=LEVELS[Math.min(game.level,LEVELS.length)-1];
+  $("hud-level").textContent="Niveau "+game.level+" — "+def.name;
+  $("hud-obj").textContent=targetGolden
+    ?"La fleur dorée termine la mélodie !"
+    :"Note "+Math.min(game.seqIdx+1,game.seq.length)+" / "+game.seq.length+" — suis la fleur de lumière";
+  var mel=$("melody");mel.innerHTML="";
+  game.seq.forEach(function(_,i){
+    var d=document.createElement("i");
+    if(i<game.seqIdx)d.className="done";else if(i===game.seqIdx)d.className="now";
+    mel.appendChild(d);});
+  $("timefill").style.width=clamp(game.timeLeft/120*100,0,100)+"%";}
+function updatePanel(){
+  if(game.state==="menu"){
+    drawPanel([
+      {text:"Jardin de Krishna",size:64,bold:true},
+      {text:"flûte et fleurs",size:42,color:"#ffd97a"},
+      {text:"Appuie sur une gâchette pour commencer",size:40,color:"#cfd6ff"}],true);
+  }else if(game.state==="paused"){
+    drawPanel([
+      {text:"Pause",size:66,bold:true},
+      {text:"Le jardin retient son souffle",size:42,color:"#cfd6ff"},
+      {text:"Gâchette : reprendre",size:40,color:"#9fe8c9"}],true);
+  }else if(game.state==="ended"){
+    drawPanel([
+      {text:game.endReason==="win"?"Le jardin resplendit !":"La mélodie s’achève",size:56,bold:true},
+      {text:"Score "+game.score.toLocaleString("fr-FR")+"  ·  "+game.blooms+" fleurs écloses",size:44,color:"#ffd97a"},
+      {text:"Gâchette : rejouer",size:42,color:"#9fe8c9"}],true);
+  }else{
+    var def=LEVELS[Math.min(game.level,LEVELS.length)-1];
+    drawPanel([
+      {text:"Niveau "+game.level+" — "+def.name,size:46,bold:true},
+      {text:"Score "+game.score.toLocaleString("fr-FR")+"   ·   Combo "+game.combo+" "+fmtMult()+
+            "   ·   Temps "+Math.ceil(game.timeLeft)+" s",size:44,color:"#ffd97a"},
+      {text:"Note "+Math.min(game.seqIdx+1,game.seq.length)+" / "+game.seq.length+
+            (targetGolden?"  ·  fleur dorée !":"  ·  suis la fleur de lumière"),
+       size:42,color:"#cfd6ff"}],false);}
+}
+updatePanel();
+
+/* ================================================================
+   RENDU DE LA SCÈNE
+   ================================================================ */
+var beams=[],fireflies=[],xrControllers=[];
+for(var fi=0;fi<110;fi++){var fp;
+  do{fp=[rand(-13,13),rand(0.4,3.6),rand(-16,2)]}while(Math.hypot(fp[0],fp[2])<4.6);
+  fireflies.push({p:fp,phase:rand(0,Math.PI*2),sp:rand(0.4,1.1)});}
+function drawFlute(origin,axis,dir,t){
+  var a=vadd(origin,vscale(axis,-0.34)),b=vadd(origin,vscale(axis,0.34));
+  tube(a,b,0.026,"#c9a86a",{emissive:0.22});
+  tube(vadd(origin,vscale(axis,-0.36)),a,0.030,"#8a5a34");
+  for(var i=0;i<6;i++){
+    var hp=vadd(origin,vadd(vscale(axis,-0.05+i*0.075),vscale(dir,0.026)));
+    drawMesh(M.sphereLo,mTRS(hp[0],hp[1],hp[2],0,0,0,0.035,0.035,0.035),"#4a3226");}
+  var tassel=vadd(a,[0,-0.10-Math.sin(t*2.2)*0.015,0]);
+  tube(a,tassel,0.012,"#c94f7c");
+  drawMesh(M.cone,mTRS(tassel[0],tassel[1]-0.07,tassel[2],Math.PI,0,0,0.09,0.17,0.09),
+    "#f2c14e",{emissive:0.5});
+  /* plume de paon à l’extrémité */
+  var feather=vadd(a,vadd(vscale(axis,-0.05),[0,0.12,0]));
+  drawMesh(M.sphereLo,mTRS(feather[0],feather[1],feather[2],0.2,0,0.35,0.068,0.19,0.028),
+    "#1d8f7a",{emissive:0.45});
+  drawMesh(M.sphereLo,mTRS(feather[0],feather[1]+0.05,feather[2],0.2,0,0.35,0.050,0.12,0.038),
+    "#155e8a",{emissive:0.55});
+  drawMesh(M.sphereLo,mTRS(feather[0],feather[1]+0.05,feather[2],0.2,0,0.35,0.026,0.060,0.045),
+    "#f0b84d",{emissive:0.7});}
+function renderScene(vp,cam,t){
+  curVP=vp;camPos=cam;
+  gl.useProgram(prog);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  /* ciel, étoiles, lune */
+  drawMesh(M.sky,mTRS(cam[0],0,cam[2],0,0,0,230,230,230),[1,1,1],
+    {unlit:true,back:true});
+  drawPoints(stars.map(function(s){
+    return {p:s.p,c:[s.c[0],s.c[1],s.c[2],s.c[3]*(0.65+0.35*Math.sin(t*1.7+s.p[0]))],
+      size:s.size}}),vp);
+  gl.useProgram(prog);
+  var moon=[-19,30,-86];
+  drawMesh(M.disc,mTRS(moon[0],moon[1],moon[2],0,0.22,0,7.4,7.4,1),"#f6ecd2",
+    {emissive:0.85,unlit:true});
+  drawPoints([{p:moon,c:[0.95,0.90,0.75,0.22],size:13}],vp);
+  gl.useProgram(prog);
+  /* jardin */
+  drawMesh(M.staticMesh||staticMesh,mIdent(),[1,1,1]);
+  /* reflets sur la Yamuna */
+  for(var i=0;i<7;i++){
+    var rx=-34+i*11+Math.sin(t*0.7+i*2.1)*1.6;
+    drawMesh(M.plane,mTRS(rx,0.07,-21.5+Math.sin(i*3.3)*2.6,-Math.PI/2,0,0,
+      rand(2.4,3.2),0.32,1),"#ffd97a",
+      {emissive:0.8,alpha:0.13+0.08*Math.sin(t*2+i*1.7),additive:true,double:true});}
+  drawMesh(M.plane,mTRS(-13.5,0.075,-21.5,-Math.PI/2,0,0.12,2.2,10.5,1),"#f6ecd2",
+    {emissive:0.7,alpha:0.16,additive:true,double:true});
+  /* bannières au vent */
+  bannerPoles.forEach(function(bp){
+    var sway=Math.sin(t*1.8+bp.phase)*(REDUCED?0.05:0.22);
+    var top=bp.p;
+    drawMesh(M.plane,mTRS(top[0]+Math.sin(sway)*0.3,top[1]-0.62,top[2],
+      0.08,sway,sway*0.4,0.62,1.25,1),bp.color,
+      {emissive:0.28,alpha:0.96,double:true});
+    drawMesh(M.disc,mTRS(top[0]+Math.sin(sway)*0.3,top[1]-0.55,top[2]+0.02,
+      0,sway,0,0.34,0.34,1),"#fff3d6",{emissive:0.5,double:true});});
+  /* paons */
+  var display=game.state!=="playing"||game.level>=3;
+  drawPeacock(-6.3,-2.3,0.95,t,display);
+  drawPeacock(6.3,-2.3,-0.95,t+2.4,display);
+  drawPeacock(-3.4,-14.2,0.25,t+4.1,false);
+  /* fleurs */
+  flowers.forEach(function(f){
+    drawFlower(f,t,f===targetFlower&&game.state==="playing",
+      f===targetFlower&&targetGolden);});
+  /* flammes des lampes */
+  var flames=lampPos.map(function(p,i){
+    var fl=0.82+0.18*Math.sin(t*9+i*2.39)+0.10*Math.sin(t*23+i);
+    return {p:[p[0],p[1]+0.05,p[2]],
+      c:[1,0.72,0.34,(0.42+gardenGlow*0.38)*fl],size:(0.15+gardenGlow*0.12)*fl};});
+  drawPoints(flames,vp);
+  /* lucioles */
+  var ffCount=Math.floor(28+gardenGlow*82);
+  var ff=[];
+  for(var j=0;j<ffCount;j++){var q=fireflies[j];
+    ff.push({p:[q.p[0]+Math.sin(t*q.sp+q.phase)*0.8,
+                q.p[1]+Math.sin(t*q.sp*1.4+q.phase*2)*0.35,
+                q.p[2]+Math.cos(t*q.sp*0.8+q.phase)*0.8],
+      c:[1,0.88,0.55,0.22+0.42*Math.max(0,Math.sin(t*1.9+q.phase*3))],
+      size:0.045});}
+  drawPoints(ff,vp);
+  gl.useProgram(prog);
+  /* faisceaux de note */
+  for(var bi=beams.length-1;bi>=0;bi--){var bm=beams[bi];
+    var age=t-bm.t0;
+    if(age>0.55){beams.splice(bi,1);continue}
+    tube(bm.a,bm.b,0.020*(1-age),bm.color,
+      {emissive:1.2,alpha:0.75*(1-age/0.55),additive:true});}
+  /* panneau d’information (en VR ; le HUD DOM sert sur écran plat) */
+  if(xrSession){
+  var panelPos,panelScale;
+  if(game.state==="playing"){panelPos=[0,4.68,-9.2];panelScale=[4.5,1.50];}
+  else{panelPos=[0,2.10,-4.7];panelScale=[3.7,1.23];}
+  drawMesh(M.box,mTRS(panelPos[0],panelPos[1],panelPos[2]-0.05,-0.06,0,0,
+    panelScale[0]+0.16,panelScale[1]+0.16,0.07),"#5a3d26");
+  drawMesh(M.plane,mTRS(panelPos[0],panelPos[1],panelPos[2],-0.06,0,0,
+    panelScale[0],panelScale[1],1),[1,1,1],
+    {tex:panelTex,unlit:true,alpha:0.98,double:true});
+  }
+  /* contrôleurs VR / flûte */
+  if(xrSession){
+    xrControllers.forEach(function(ctl,idx){
+      var end=vadd(ctl.pos,vscale(ctl.dir,7));
+      tube(ctl.pos,end,0.006,"#ffe9b8",{emissive:1.1,alpha:0.55,additive:true});
+      drawMesh(M.sphereLo,mTRS(ctl.pos[0],ctl.pos[1],ctl.pos[2],0,0,0,0.085,0.085,0.085),
+        "#ffd97a",{emissive:1.0});
+      var ringC=vadd(ctl.pos,vscale(ctl.dir,0.55));
+      drawMesh(M.torusThin,mTRS(ringC[0],ringC[1],ringC[2],
+        Math.atan2(ctl.dir[1],Math.hypot(ctl.dir[0],ctl.dir[2]))-Math.PI/2,
+        Math.atan2(ctl.dir[0],-ctl.dir[2]),0,0.16,0.16,0.16),
+        "#9fe8c9",{emissive:0.9,alpha:0.8,double:true});
+      if(ctl.handedness==="right"||(idx===0&&xrControllers.length===1)){
+        var axis=xdir(ctl.matrix,[1,0,0]);
+        var fluteOrigin=vadd(ctl.pos,vadd(vscale(ctl.dir,0.10),[0,0.045,0]));
+        drawFlute(fluteOrigin,axis,ctl.dir,t);}});
+  }else if(game.state==="playing"||game.state==="paused"){
+    var basis=camBasis();
+    var origin=vadd(camPos,vadd(vscale(basis.f,1.18),
+      vadd(vscale(basis.r,0.36),vscale(basis.u,-0.50))));
+    var axis=vnorm(vadd(vscale(basis.r,0.92),vscale(basis.u,0.34)));
+    drawFlute(origin,axis,basis.f,t);
+  }
+  drawParticles(vp);
+}
+
+/* ================================================================
+   CAMÉRA / ENTRÉES SANS CASQUE
+   ================================================================ */
+var yaw=0,pitch=-0.04,yawT=0,pitchT=-0.04,manualYaw=0,manualPitch=0;
+var pointer={x:0,y:0,px:innerWidth/2,py:innerHeight/2,seen:false,lastMove:0};
+var lastPlayAt=0;
+function camBasis(){
+  var cp=Math.cos(pitch);
+  var f=[Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp];
+  var r=vnorm([-f[2],0,f[0]]);
+  var u=vcross(r,f);
+  return {f:f,r:r,u:u};}
+function aimRay(px,py){
+  var basis=camBasis();
+  var asp=innerWidth/Math.max(1,innerHeight);
+  var tanV=Math.tan(0.575),tanH=tanV*asp;
+  var nx=(px/innerWidth)*2-1,ny=-((py/innerHeight)*2-1);
+  var dir=vnorm(vadd(basis.f,vadd(vscale(basis.r,nx*tanH),vscale(basis.u,ny*tanV))));
+  return {origin:[0,1.7,0],dir:dir};}
+function triggerPlay(origin,dir,xy){
+  var now=performance.now()/1000;
+  if(now-lastPlayAt<0.16)return;lastPlayAt=now;
+  var f=(game.state==="playing")?pickFlower(origin,dir):null;
+  var end=f?flowerHead(f,now):vadd(origin,vscale(dir,9));
+  beams.push({a:vadd(origin,vscale(dir,0.35)),b:end,t0:now,
+    color:f===targetFlower?"#ffd97a":"#b79ced"});
+  playNoteAt(origin,dir,xy);
+  if(xrSession&&f===targetFlower)haptic(0.65,90);
+  else if(xrSession)haptic(0.25,45);}
+function haptic(strength,dur){
+  if(!xrSession)return;
+  xrSession.inputSources.forEach(function(src){
+    try{
+      var gp=src.gamepad;
+      if(gp&&gp.hapticActuators&&gp.hapticActuators[0])
+        gp.hapticActuators[0].pulse(strength,dur);
+      else if(gp&&gp.vibrationActuator)
+        gp.vibrationActuator.playEffect("dual-rumble",
+          {duration:dur,strongMagnitude:strength,weakMagnitude:strength*0.6});
+    }catch(e){}});}
+window.addEventListener("pointermove",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("button,.overlay"))return;
+  pointer.px=e.clientX;pointer.py=e.clientY;pointer.seen=true;
+  pointer.lastMove=performance.now();
+  pointer.x=(e.clientX/innerWidth)*2-1;
+  pointer.y=-((e.clientY/innerHeight)*2-1);
+  yawT=clamp(pointer.x*0.95,-1.05,1.05)+manualYaw;
+  pitchT=clamp(pointer.y*0.34-0.02,-0.42,0.48)+manualPitch;
+  var cross=$("cross");
+  cross.style.left=e.clientX+"px";cross.style.top=e.clientY+"px";});
+canvas.addEventListener("pointerdown",function(e){
+  initAudio();
+  pointer.px=e.clientX;pointer.py=e.clientY;pointer.seen=true;
+  pointer.x=(e.clientX/innerWidth)*2-1;
+  pointer.y=-((e.clientY/innerHeight)*2-1);
+  yawT=clamp(pointer.x*0.95,-1.05,1.05)+manualYaw;
+  pitchT=clamp(pointer.y*0.34-0.02,-0.42,0.48)+manualPitch;
+  if(game.state!=="playing")return;
+  var ray=aimRay(e.clientX,e.clientY);
+  triggerPlay(ray.origin,ray.dir,[e.clientX,e.clientY]);});
+$("btn-note").addEventListener("pointerdown",function(e){
+  e.preventDefault();initAudio();
+  var ray=aimRay(pointer.px,pointer.py);
+  triggerPlay(ray.origin,ray.dir,[pointer.px,pointer.py]);});
+window.addEventListener("keydown",function(e){
+  if(e.repeat&&e.code!=="Space")return;
+  if(e.code==="Space"){e.preventDefault();initAudio();
+    if(game.state==="playing"){
+      var ray=aimRay(pointer.seen?pointer.px:innerWidth/2,
+                     pointer.seen?pointer.py:innerHeight/2);
+      triggerPlay(ray.origin,ray.dir,[pointer.px,pointer.py]);}
+    else if(game.state==="menu"||game.state==="ended")startGame();
+    else if(game.state==="paused")resumeGame();}
+  else if(e.code==="ArrowLeft"){manualYaw=clamp(manualYaw-0.16,-1.1,1.1);yawT+= -0.16;}
+  else if(e.code==="ArrowRight"){manualYaw=clamp(manualYaw+0.16,-1.1,1.1);yawT+=0.16;}
+  else if(e.code==="ArrowUp"){manualPitch=clamp(manualPitch+0.10,-0.5,0.55);pitchT+=0.10;}
+  else if(e.code==="ArrowDown"){manualPitch=clamp(manualPitch-0.10,-0.5,0.55);pitchT-=0.10;}
+  else if(e.code==="KeyP"||e.code==="Escape"){
+    if(game.state==="playing")pauseGame();else if(game.state==="paused")resumeGame();}
+  else if(e.code==="KeyM"){initAudio();setSound(!soundOn);}
+  else if(e.code==="Enter"&&(game.state==="menu"||game.state==="ended"))startGame();});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&game.state==="playing")pauseGame();});
+
+/* ================================================================
+   WEBXR — Meta Quest et casques compatibles
+   ================================================================ */
+var xrSession=null,xrRefSpace=null,xrYOffset=0,xrLayer=null;
+var prevButtons={};
+function showVRError(msg){
+  if(game.state==="playing"||game.state==="paused"){
+    if(game.state==="playing")pauseGame();
+    var pe=$("pause-error");pe.style.display="block";pe.innerHTML=msg;
+    $("pause").classList.remove("hidden");return;}
+  var el=$("vr-error");el.style.display="block";el.innerHTML=msg;
+  $("menu").classList.remove("hidden");}
+function diagLines(extra){
+  var inIframe=false;try{inIframe=window.self!==window.top}catch(e){inIframe=true}
+  var lines=[];
+  lines.push("HTTPS : "+(window.isSecureContext?'<span class="ok">oui</span>':'<span class="bad">non (requis pour la VR)</span>')+
+    " · navigator.xr : "+(navigator.xr?'<span class="ok">présent</span>':'<span class="bad">absent</span>')+
+    " · WebGL : "+(gl?'<span class="ok">actif</span>':'<span class="bad">indisponible</span>'));
+  lines.push("Affichage : "+(inIframe
+    ?"cadre intégré (iframe) — la VR peut y être refusée"
+    :"page directe, sans cadre"));
+  if(extra)lines.push(extra);
+  $("diag-lines").innerHTML=lines.join("<br>");}
+function refreshDiag(){
+  diagLines("Casque VR immersif : vérification…");
+  if(navigator.xr&&navigator.xr.isSessionSupported){
+    navigator.xr.isSessionSupported("immersive-vr").then(function(ok){
+      diagLines("Casque VR immersif : "+(ok
+        ?'<span class="ok">compatible — appuie sur « Entrer en VR »</span>'
+        :'<span class="bad">non détecté sur cet appareil</span>'));
+    }).catch(function(err){
+      diagLines("Casque VR immersif : vérification refusée ("+
+        (err&&err.name?err.name:"erreur")+").");});
+  }else diagLines("Casque VR immersif : impossible à vérifier ici.");}
+async function enterVR(){
+  initAudio();
+  $("vr-error").style.display="none";
+  if(xrSession){try{await xrSession.end()}catch(e){}return}
+  if(!navigator.xr){
+    showVRError("<b>La VR n’est pas disponible dans ce navigateur.</b><br>"+
+      "navigator.xr est absent : ouvre ce jeu dans le navigateur du Meta Quest "+
+      "(ou un navigateur compatible WebXR), en HTTPS. Le mode sans casque reste jouable ici.");
+    refreshDiag();return;}
+  try{
+    var session=await navigator.xr.requestSession("immersive-vr",{
+      optionalFeatures:["local-floor","bounded-floor","local"]});
+    xrSession=session;
+    if(gl.makeXRCompatible)await gl.makeXRCompatible();
+    xrLayer=new XRWebGLLayer(session,gl,{framebufferScaleFactor:1.0,antialias:true});
+    session.updateRenderState({baseLayer:xrLayer});
+    try{xrRefSpace=await session.requestReferenceSpace("local-floor");xrYOffset=0;}
+    catch(e1){
+      try{xrRefSpace=await session.requestReferenceSpace("local");xrYOffset=1.6;}
+      catch(e2){xrRefSpace=await session.requestReferenceSpace("viewer");xrYOffset=1.6;}}
+    session.addEventListener("end",onXREnd);
+    session.addEventListener("selectstart",function(ev){
+      /* filet de sécurité si le gamepad n’est pas lisible */
+      if(ev.inputSource&&ev.inputSource.gamepad)return;
+      var ctl=xrControllers.filter(function(c){
+        return c.source===ev.inputSource})[0];
+      if(ctl)triggerPlay(ctl.pos,ctl.dir,null);});
+    $("menu").classList.add("hidden");$("end").classList.add("hidden");
+    $("pause").classList.add("hidden");$("cross").classList.remove("on");
+    if(game.state==="playing"||game.state==="paused"){
+      $("hud").classList.remove("on");$("controls").classList.remove("on");}
+    prevButtons={};updatePanel();refreshDiag();schedule();
+  }catch(err){
+    xrSession=null;
+    showVRError("<b>Entrée en VR refusée par le navigateur.</b><br>"+
+      "Erreur exacte : <b>"+(err&&err.name?err.name:"Error")+"</b> — "+
+      (err&&err.message?err.message:"sans message")+"<br>"+
+      "Si tu es dans l’application Muse ou un cadre intégré, la VR y est souvent bloquée : "+
+      "télécharge le jeu en HTML unique ci-dessous et ouvre-le directement dans le navigateur du Quest (par exemple via GitHub Pages), sans compte.");
+    refreshDiag();}
+}
+function onXREnd(){
+  xrSession=null;xrRefSpace=null;xrLayer=null;xrControllers=[];
+  loopGen++;loopScheduled=false;
+  if(game.state==="playing")pauseGame();
+  if(game.state==="menu")$("menu").classList.remove("hidden");
+  else if(game.state==="ended")$("end").classList.remove("hidden");
+  else if(game.state==="paused")$("pause").classList.remove("hidden");
+  refreshDiag();schedule();}
+function updateControllers(frame){
+  xrControllers=[];
+  if(!xrSession||!frame)return;
+  xrSession.inputSources.forEach(function(src){
+    if(!src.targetRaySpace)return;
+    var pose=frame.getPose(src.targetRaySpace,xrRefSpace);
+    if(!pose)return;
+    var m=Array.prototype.slice.call(pose.transform.matrix);
+    m[13]+=xrYOffset;
+    var pos=[m[12],m[13],m[14]];
+    var dir=xdir(m,[0,0,-1]);
+    xrControllers.push({source:src,handedness:src.handedness||"",
+      matrix:m,pos:pos,dir:dir});
+    var gp=src.gamepad;
+    if(gp&&gp.buttons){
+      var key=src.handedness||"main";
+      var trig=!!(gp.buttons[0]&&gp.buttons[0].pressed);
+      var squeeze=!!(gp.buttons[1]&&gp.buttons[1].pressed);
+      if(trig&&!prevButtons[key+"t"])triggerPlay(pos,dir,null);
+      if(squeeze&&!prevButtons[key+"s"]){
+        if(game.state==="playing")pauseGame();
+        else if(game.state==="paused")resumeGame();}
+      prevButtons[key+"t"]=trig;prevButtons[key+"s"]=squeeze;}});}
+
+/* ================================================================
+   BOUCLE PRINCIPALE
+   ================================================================ */
+var lastT=0,loopScheduled=false,loopGen=0,birdTimer=6,hintTimer=0;
+function schedule(){
+  if(loopScheduled)return;loopScheduled=true;
+  var gen=loopGen;
+  var cb=function(t,f){if(gen!==loopGen)return;loopScheduled=false;frame(t,f)};
+  if(xrSession)xrSession.requestAnimationFrame(cb);
+  else requestAnimationFrame(cb);}
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,innerWidth<700?1.6:1.9);
+  canvas.width=Math.round(innerWidth*dpr);
+  canvas.height=Math.round(innerHeight*dpr);}
+window.addEventListener("resize",resize);resize();
+function frame(tms,xrFrame){
+  var t=tms/1000;
+  var dt=lastT?clamp(t-lastT,0,0.05):0.016;lastT=t;
+  try{
+    updateGame(dt);
+    /* oiseaux doux, de temps en temps */
+    birdTimer-=dt;
+    if(birdTimer<=0){birdTimer=rand(7,16);
+      if(AC&&soundOn&&(game.state==="playing"||game.state==="menu"))birdChirp();}
+    /* étincelles qui montent de la fleur visée */
+    hintTimer-=dt;
+    if(hintTimer<=0){hintTimer=0.16;
+      if(game.state==="playing"&&targetFlower&&!REDUCED){
+        var hp=flowerHead(targetFlower,t);
+        spawnP([hp[0]+rand(-0.25,0.25),hp[1]+0.15,hp[2]+rand(-0.25,0.25)],
+          [rand(-0.08,0.08),rand(0.45,0.8),rand(-0.08,0.08)],
+          rand(0.9,1.5),hex("#ffe9b8"),0.62,0.25,0.4);}}
+    if(xrSession&&xrFrame&&xrRefSpace){
+      var pose=xrFrame.getViewerPose(xrRefSpace);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,xrLayer.framebuffer);
+      gl.clearColor(0.07,0.07,0.20,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      updateControllers(xrFrame);
+      if(pose){
+        pose.views.forEach(function(view){
+          var vp=xrLayer.getViewport(view);
+          gl.viewport(vp.x,vp.y,vp.width,vp.height);
+          var viewM=mInvRigid(Array.prototype.slice.call(view.transform.matrix));
+          if(xrYOffset){
+            var shift=mIdent();shift[13]=-xrYOffset;
+            viewM=mMul(viewM,shift);}
+          var proj=Array.prototype.slice.call(view.projectionMatrix);
+          var cam=[view.transform.position.x,
+                   view.transform.position.y+xrYOffset,
+                   view.transform.position.z];
+          renderScene(mMul(proj,viewM),cam,t);});}
+    }else{
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.clearColor(0.07,0.07,0.20,1);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      /* regard doux ; au menu, lente dérive contemplative */
+      if(game.state==="menu"&&performance.now()-pointer.lastMove>4000){
+        yawT=Math.sin(t*0.11)*0.34;pitchT=-0.02+Math.sin(t*0.07)*0.05;}
+      var k=Math.min(1,dt*5.5);
+      yaw+=(yawT-yaw)*k;pitch+=(pitchT-pitch)*k;
+      var basis=camBasis(),eye=[0,1.7,0];
+      var viewM2=mLook(eye,vadd(eye,basis.f),[0,1,0]);
+      var proj2=mPersp(1.15,canvas.width/Math.max(1,canvas.height),0.05,260);
+      renderScene(mMul(proj2,viewM2),eye,t);
+      /* viseur : vert quand la fleur de lumière est visée */
+      if(game.state==="playing"){
+        var ray=aimRay(pointer.px,pointer.py);
+        var hot=pickFlower(ray.origin,ray.dir)===targetFlower;
+        $("cross").classList.toggle("hot",!!hot);
+        if(!pointer.seen){
+          $("cross").style.left=(innerWidth/2)+"px";
+          $("cross").style.top=(innerHeight/2)+"px";}}
+    }
+  }catch(err){
+    var b=$("errbox");b.style.display="block";
+    b.textContent="Petit souci d’affichage : "+(err&&err.message?err.message:err);
+    console.error(err);
+  }finally{schedule();}
+}
+
+/* ================================================================
+   BOUTONS / EXPORT HTML UNIQUE
+   ================================================================ */
+$("btn-vr").addEventListener("click",enterVR);
+$("btn-vr-small").addEventListener("click",enterVR);
+$("btn-play").addEventListener("click",startGame);
+$("btn-again").addEventListener("click",startGame);
+$("btn-resume").addEventListener("click",resumeGame);
+$("btn-restart-pause").addEventListener("click",startGame);
+$("btn-menu-pause").addEventListener("click",toMenu);
+$("btn-menu-end").addEventListener("click",toMenu);
+$("btn-pause").addEventListener("click",pauseGame);
+$("btn-sound").addEventListener("click",function(){initAudio();setSound(!soundOn)});
+$("btn-sound-menu").addEventListener("click",function(){initAudio();setSound(!soundOn)});
+$("btn-export").addEventListener("click",function(){
+  try{
+    var html="<!doctype html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="jardin-de-krishna-vr.html";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  }catch(err){
+    showVRError("Le téléchargement a échoué : "+(err&&err.message?err.message:err));}});
+refreshDiag();
+updateHUD();
+schedule();
+</script>
+</body>
+</html>
