@@ -22,12 +22,63 @@
   #doorLabel { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#e8c574; }
   #doorName { font-size:19px; font-weight:bold; line-height:1.15; }
   #objective { font-size:14px; color:#cfe3ff; margin-top:2px; min-height:18px; }
-  #scoreBox { text-align:right; min-width:128px; }
+  #scoreBox { width:248px; flex:none; }
+  #scoreRow { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   #score { font-size:24px; font-weight:bold; color:#ffe9a8; font-variant-numeric: tabular-nums; line-height:1; }
-  #combo { font-size:13px; color:#8fd8ff; min-height:16px; }
-  #shieldWrap { margin-top:6px; height:9px; background:rgba(255,255,255,.14); border-radius:5px; overflow:hidden; }
-  #shieldBar { height:100%; width:100%; background:linear-gradient(90deg,#37e0a0,#b6ff7a); border-radius:5px; transition:width .25s; }
-  #shieldBar.low { background:linear-gradient(90deg,#ff5a4e,#ffb04e); }
+  #combo { font-size:13px; color:#8fd8ff; min-height:16px; text-align:right; }
+  #levelRow { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:5px 0 7px; }
+  #levelBadge { font-size:14px; font-weight:bold; letter-spacing:.08em; color:#1a1405;
+    background:linear-gradient(180deg,#ffe9a8,#e8c574); border-radius:20px; padding:2px 10px;
+    box-shadow:0 0 12px rgba(232,197,116,.55); white-space:nowrap; }
+  #nextPower { font-size:11px; color:#9fb2d8; text-align:right; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .stat { display:flex; align-items:center; gap:7px; margin-top:5px; }
+  .statLabel { width:52px; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:#cfe3ff; text-align:left; flex:none; }
+  .statTrack { flex:1; height:13px; background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.22); border-radius:7px; overflow:hidden; }
+  .statFill { height:100%; width:100%; border-radius:6px; transition:width .25s ease; }
+  .statFill.hp { background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.32) 9px 11px),
+    linear-gradient(90deg,#1fae62,#5ee88a,#b6ff7a); }
+  .statFill.hp.low { background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.32) 9px 11px),
+    linear-gradient(90deg,#d92b1e,#ff5a4e,#ffb04e); animation:statPulse .7s infinite; }
+  .statFill.prana { background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.32) 9px 11px),
+    linear-gradient(90deg,#2456c8,#37c8ff,#a8ecff); }
+  .statFill.prana.low { animation:statPulse .7s infinite; }
+  .statFill.aegis { background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.3) 9px 11px),
+    linear-gradient(90deg,#1e8a7a,#37e0c8,#d8fff4); }
+  .statFill.xp { background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.32) 9px 11px),
+    linear-gradient(90deg,#b07aff,#e8c574,#ffe9a8); }
+  @keyframes statPulse { 50% { filter:brightness(1.65); } }
+  .statVal { width:58px; font-size:12px; color:#f3e9d2; text-align:right; flex:none;
+    font-variant-numeric:tabular-nums; }
+  .statTrack.denied { animation:deniedShake .35s; border-color:#ff5a4e; }
+  @keyframes deniedShake { 25%{transform:translateX(-3px);} 75%{transform:translateX(3px);} }
+  #powerRow { display:flex; gap:7px; margin-top:9px; }
+  .powerBtn { flex:1; font-size:12.5px !important; padding:8px 4px !important; min-height:38px !important; }
+  .powerBtn.locked { opacity:.45; }
+  .powerBtn.cooling { opacity:.65; }
+  .powerBtn.ready { border-color:#ffe9a8 !important; box-shadow:0 0 14px rgba(232,197,116,.5); }
+  #questWrap { margin-top:7px; height:7px; background:rgba(255,255,255,.13);
+    border:1px solid rgba(232,197,116,.35); border-radius:5px; overflow:hidden; }
+  #questBar { height:100%; width:0%; border-radius:4px; transition:width .35s ease;
+    background:linear-gradient(90deg,#e8c574,#ffe9a8); }
+  #bossBarWrap { position:absolute; top:calc(192px + env(safe-area-inset-top,0px)); left:50%;
+    transform:translateX(-50%); width:min(520px,72vw); padding:7px 14px 10px; display:none; }
+  #bossBarName { text-align:center; font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    color:#ffb8c4; margin-bottom:5px; }
+  #bossTrack { height:14px; background:rgba(255,255,255,.13); border:1px solid rgba(255,90,110,.55);
+    border-radius:8px; overflow:hidden; }
+  #bossBar { height:100%; width:100%; border-radius:7px; transition:width .3s ease;
+    background:repeating-linear-gradient(90deg,transparent 0 13px,rgba(0,0,0,.35) 13px 15px),
+    linear-gradient(90deg,#8a1028,#ff2a4e,#ff8a6e); }
+  #announce { position:absolute; left:50%; top:24%; transform:translate(-50%,-50%) scale(.94);
+    text-align:center; padding:14px 30px 12px; opacity:0; pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease; max-width:min(620px,92vw); }
+  #announce.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #announceTitle { font-size:clamp(24px,4.6vw,38px); font-weight:bold; color:#ffe9a8;
+    text-shadow:0 0 24px rgba(232,197,116,.8); line-height:1.15; }
+  #announceSub { font-size:clamp(14px,2.6vw,18px); color:#cfe3ff; margin-top:4px; }
   #dots { position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
           display:flex; gap:6px; padding:8px 12px; }
   .dot { width:11px; height:11px; border-radius:50%; border:1px solid rgba(232,197,116,.7); background:transparent; }
@@ -132,6 +183,30 @@
     .row { margin-top:12px; }
     #vrNote { font-size:12px; margin-top:8px; }
   }
+  @media (max-width:900px){
+    #compassWrap { top:calc(252px + env(safe-area-inset-top,0px)); }
+    #prompt { top:calc(292px + env(safe-area-inset-top,0px)); }
+    #bossBarWrap { top:calc(336px + env(safe-area-inset-top,0px)); }
+  }
+  @media (max-width:640px){
+    #topbar { padding-left:10px; padding-right:10px; gap:6px; }
+    #topbar > .plate:first-child { max-width:42vw; padding:6px 9px; }
+    #doorLabel { font-size:10.5px; }
+    #objective { font-size:12px; }
+    #scoreBox { width:188px; padding:6px 9px; }
+    .stat { gap:5px; }
+    .statLabel { width:40px; font-size:10px; }
+    .statVal { width:44px; font-size:11px; }
+    #leftControls { top:calc(368px + env(safe-area-inset-top,0px)); }
+    #score { font-size:19px; }
+    #levelBadge { font-size:12px; padding:1px 8px; }
+    #nextPower { display:none; }
+    #compassWrap { top:calc(252px + env(safe-area-inset-top,0px)); }
+    #compass { width:56vw; }
+    #prompt { top:calc(292px + env(safe-area-inset-top,0px)); }
+    #bossBarWrap { top:calc(336px + env(safe-area-inset-top,0px)); }
+    #announce { top:38%; }
+  }
 </style>
 </head>
 <body>
@@ -145,12 +220,28 @@
       <div id="doorLabel">Porte 1 / 11</div>
       <div id="doorName">La Porte du Souffle</div>
       <div id="objective"></div>
+      <div id="questWrap"><div id="questBar"></div></div>
     </div>
     <div class="plate" id="dots"></div>
     <div class="plate" id="scoreBox">
-      <div id="score">0</div>
-      <div id="combo"></div>
-      <div id="shieldWrap"><div id="shieldBar"></div></div>
+      <div id="scoreRow"><div id="score">0</div><div id="combo"></div></div>
+      <div id="levelRow"><span id="levelBadge">Niveau 1</span><span id="nextPower"></span></div>
+      <div class="stat"><span class="statLabel">PV</span>
+        <div class="statTrack"><div class="statFill hp" id="hpBar"></div></div>
+        <span class="statVal" id="hpVal">100/100</span></div>
+      <div class="stat"><span class="statLabel">Prāṇa</span>
+        <div class="statTrack" id="pranaTrack"><div class="statFill prana" id="pranaBar"></div></div>
+        <span class="statVal" id="pranaVal">100/100</span></div>
+      <div class="stat" id="aegisRow" style="display:none"><span class="statLabel">Bouclier</span>
+        <div class="statTrack"><div class="statFill aegis" id="aegisBar"></div></div>
+        <span class="statVal" id="aegisVal">0/0</span></div>
+      <div class="stat"><span class="statLabel">XP</span>
+        <div class="statTrack"><div class="statFill xp" id="xpBar"></div></div>
+        <span class="statVal" id="xpVal">0/100</span></div>
+      <div id="powerRow">
+        <button class="btn ghost small powerBtn locked" id="absorbBtn" type="button">Absorption<br>Niv. 2</button>
+        <button class="btn ghost small powerBtn locked" id="aegisBtn" type="button">Bouclier<br>Niv. 3</button>
+      </div>
     </div>
   </div>
   <div id="subtitle" class="plate">
@@ -161,6 +252,11 @@
   <div id="compassWrap" class="plate"><canvas id="compass" width="440" height="30"></canvas></div>
   <div id="minimapWrap" class="plate"><canvas id="minimap" width="140" height="140"></canvas></div>
   <div id="prompt" class="plate"></div>
+  <div id="bossBarWrap" class="plate">
+    <div id="bossBarName">La Grande Gardienne</div>
+    <div id="bossTrack"><div id="bossBar"></div></div>
+  </div>
+  <div id="announce" class="plate"><div id="announceTitle"></div><div id="announceSub"></div></div>
   <div id="leftControls">
     <button class="btn ghost small" id="voiceBtn" type="button">Voix : oui</button>
     <button class="btn ghost small" id="restartBtn" type="button">Recommencer</button>
@@ -194,8 +290,10 @@
       <b>Rejoins le gardien</b> au pied de la porte, écoute-le, puis pars en quête dans le monde.<br>
       <b>Recueille</b> les orbes de prāṇa en les touchant ou en tirant dessus.<br>
       <b>Combats</b> les Ombres qui te traquent de tous côtés, puis reviens recevoir le don et traverse la porte.<br>
-      <b>VR :</b> joystick gauche pour marcher, joystick droit pour pivoter, gâchette pour tirer.<br>
-      <b>Écran :</b> ZQSD pour marcher, glisser pour regarder, flèches pour pivoter, Maj pour courir, F pour l'élan.<br>
+      <b>Barres de statut</b> (en haut à droite, et dans le casque) : <b>PV</b> ta vie, <b>Prāṇa</b> l'énergie des pouvoirs, <b>Bouclier</b>, et <b>XP</b> ta progression.<br>
+      <b>Niveaux &amp; pouvoirs :</b> orbes, Ombres et dons donnent de l'XP. Niveau 2 : <b>absorption instantanée</b> du prāṇa environnant. Niveau 3 : <b>bouclier de protection</b>. Puis régénération, élan fantôme, rayon renforcé, second souffle…<br>
+      <b>VR :</b> joystick gauche pour marcher, droit pour pivoter, gâchette pour tirer, squeeze pour l'élan, bouton A/X pour absorber, B/Y pour le bouclier.<br>
+      <b>Écran :</b> ZQSD pour marcher, glisser pour regarder, flèches pour pivoter, Maj pour courir, F élan, R absorption, B bouclier.<br>
       <b>Tactile :</b> joystick à gauche, glisser à droite pour regarder, bouton TIR pour tirer.
     </div>
     <div class="row">
@@ -331,6 +429,7 @@ var orbs = [], enemies = [], bolts = [], bursts = [], petals = [];
 var stars, ambientPts, fadeSphere;
 var hemi, sun, accentLight;
 var panel, panelCanvas, panelCtx, panelTex;
+var statusPanel, statusCanvas, statusCtx, statusTex, statusPanelT=0;
 
 function std(color, rough, metal, emissive, eInt){
   return new THREE.MeshStandardMaterial({ color:color, roughness:(rough==null?0.75:rough),
@@ -357,7 +456,7 @@ function rand(a,b){ return a + Math.random()*(b-a); }
 var PLAYER={ x:0, z:8, yaw:0, yawT:0, pitch:0, vx:0, vz:0, bob:0, stepT:0,
              dashT:0, dashCd:0, dashX:0, dashZ:-1, lastHurt:-99 };
 var KEYS={}, JOY={ x:0, y:0, active:false }, AUTO_WALK=false;
-var VR_MOVE={ x:0, y:0 }, VR_TURN_CD=0, VR_SPRINT=false, VR_DASH_HELD=false;
+var VR_MOVE={ x:0, y:0 }, VR_TURN_CD=0, VR_SPRINT=false, VR_DASH_HELD=false, VR_BTN_PREV={};
 var COLLIDERS=[], TORCHES=[], CLOUDS=null, SKY=null, BEACON=null;
 var COMPANION=null, companionLight=null, navT=0, companionT=0;
 var WORLD_C={ x:0, z:-4 }, WORLD_R=37;
@@ -382,6 +481,11 @@ function resetPlayer(){
 function turnPlayer(dir){ PLAYER.yawT += dir*Math.PI/6; tone(520,0.12,'sine',0.05,760); }
 function startDash(){
   if(PLAYER.dashCd>0 || G.state==='menu' || G.state==='end' || G.state==='fade') return;
+  var dashCost=G.level>=10?4:(G.level>=5?6:12);
+  if(G.prana<dashCost){ flashPrana(); return; }
+  G.prana-=dashCost;
+  if(G.level>=5) G.invulnT=Math.max(G.invulnT||0,0.5);
+  updateHUD();
   var h=headingYaw();
   PLAYER.dashX=-Math.sin(h); PLAYER.dashZ=-Math.cos(h);
   PLAYER.dashT=0.24; PLAYER.dashCd=1.6;
@@ -595,6 +699,7 @@ function updateNav(dt){
   else if(near && G.state==='open'){ ib.textContent='Traverser'; ib.classList.remove('hidden'); }
   else ib.classList.add('hidden');
   $('dashBtn').style.opacity=PLAYER.dashCd>0?0.45:1;
+  updateHUD();
 }
 function pollVR(dt){
   VR_MOVE.x=0; VR_MOVE.y=0; VR_SPRINT=false;
@@ -615,6 +720,15 @@ function pollVR(dt){
     }
     if(src.gamepad.buttons && src.gamepad.buttons[1] && src.gamepad.buttons[1].pressed)
       VR_SPRINT=true;
+    if(src.gamepad.buttons){
+      var bkey=src.handedness||('src'+i);
+      [4,5].forEach(function(bi){
+        var pressed=!!(src.gamepad.buttons[bi] && src.gamepad.buttons[bi].pressed);
+        var pk=bkey+'_'+bi;
+        if(pressed && !VR_BTN_PREV[pk]){ if(bi===4) absorbPrana(); else aegisBurst(); }
+        VR_BTN_PREV[pk]=pressed;
+      });
+    }
   }
 }
 function updatePlayer(dt){
@@ -687,16 +801,25 @@ function updatePlayer(dt){
     } else camera.rotation.z=0;
   }
   if(fadeSphere) fadeSphere.position.copy(camera.position);
-  // régénération lente du bouclier
-  if((G.state==='challenge'||G.state==='boss') && elapsed-PLAYER.lastHurt>6 && G.shield<100){
-    G.shield=Math.min(100,G.shield+dt*1.1); updateHUD();
+  // régénérations : prāṇa toujours, PV dès le niveau 4, bouclier dès le niveau 3
+  var inPlay=['seek','challenge','boss','return','open','dialogue','arrive'].indexOf(G.state)>=0;
+  if(inPlay){
+    G.prana=Math.min(G.maxPrana, G.prana+(G.level>=10?7:(G.level>=4?4:2.5))*dt);
+    if(G.level>=4 && elapsed-PLAYER.lastHurt>6)
+      G.hp=Math.min(G.maxHp, G.hp+0.9*dt);
+    if(G.level>=3 && elapsed-PLAYER.lastHurt>5)
+      G.aegis=Math.min(G.maxAegis, G.aegis+4*dt);
   }
+  if(G.absorbCd>0) G.absorbCd-=dt;
+  if(G.aegisCd>0) G.aegisCd-=dt;
+  if(G.invulnT>0) G.invulnT-=dt;
   if(PLAYER.dashCd>0) PLAYER.dashCd-=0; // (décrémenté plus haut)
   // ---- rencontres : gardien, don, porte ----
   if(G.state==='seek' && guardian &&
      distXZ(PLAYER.x,PLAYER.z,guardian.position.x,guardian.position.z)<5.4){
     AUTO_WALK=false; $('walkBtn').textContent='Avancer';
     addScore(50,window.innerWidth/2,window.innerHeight*0.4,'Rencontre +50');
+    gainXP(40);
     sfx('bell');
     beginDialogue(DOORS[G.door].intro, DOORS[G.door].guardian, beginChallenge);
   } else if(G.state==='return' && guardian && elapsed>(G.returnAt||0) &&
@@ -705,6 +828,7 @@ function updatePlayer(dt){
     var d=DOORS[G.door];
     if(!G.giftGiven){ G.giftGiven=true; G.gifts.push(d.gift); }
     sfx('gift');
+    gainXP(80);
     burst(new THREE.Vector3(guardian.position.x,2.6,guardian.position.z), d.accent, 60, 5);
     setObjective('Don reçu : '+d.gift);
     G.state='gift';
@@ -712,6 +836,7 @@ function updatePlayer(dt){
   } else if(G.state==='open' && distXZ(PLAYER.x,PLAYER.z,0,-15)<2.6){
     AUTO_WALK=false; $('walkBtn').textContent='Avancer';
     addScore(100,window.innerWidth/2,window.innerHeight*0.4,'Porte franchie +100');
+    gainXP(100);
     nextDoor();
   }
 }
@@ -755,7 +880,7 @@ function initScene(){
   accentLight = new THREE.PointLight(0x8fd8ff, 60, 60, 1.8); accentLight.position.set(0, 6, -13); scene.add(accentLight);
 
   envGroup = new THREE.Group(); scene.add(envGroup);
-  buildSky(); buildStars(); buildDoor(); buildPanel(); buildFadeSphere(); buildBeacon(); buildCompanion();
+  buildSky(); buildStars(); buildDoor(); buildPanel(); buildStatusPanel(); buildFadeSphere(); buildBeacon(); buildCompanion();
   clock = new THREE.Clock();
   window.addEventListener('resize', function(){
     camera.aspect = window.innerWidth/window.innerHeight;
@@ -877,6 +1002,63 @@ function drawPanel(speaker, text, accentCss){
   if(cur) lines.push(cur);
   lines.slice(0,4).forEach(function(l,i){ g.fillText(l, 512, 118+i*50); });
   panelTex.needsUpdate = true;
+}
+/* Barres de statut en VR : PV, Prāṇa, Bouclier, XP, niveau, pouvoirs */
+function buildStatusPanel(){
+  statusCanvas=document.createElement('canvas'); statusCanvas.width=640; statusCanvas.height=380;
+  statusCtx=statusCanvas.getContext('2d');
+  statusTex=new THREE.CanvasTexture(statusCanvas); statusTex.colorSpace=THREE.SRGBColorSpace;
+  statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.42,0.84),
+    new THREE.MeshBasicMaterial({ map:statusTex, transparent:true, depthWrite:false }));
+  statusPanel.visible=false;
+  scene.add(statusPanel);
+}
+function drawStatusPanel(){
+  var g=statusCtx; g.clearRect(0,0,640,380);
+  g.fillStyle='rgba(6,7,24,0.8)';
+  g.beginPath(); g.roundRect(4,4,632,372,24); g.fill();
+  g.strokeStyle='rgba(232,197,116,0.85)'; g.lineWidth=3;
+  g.beginPath(); g.roundRect(4,4,632,372,24); g.stroke();
+  g.textAlign='left';
+  g.fillStyle='#ffe9a8'; g.font='bold 34px Georgia, serif';
+  g.fillText('Niveau '+G.level+(G.level>=11?' · MAX':''), 28, 52);
+  g.textAlign='right'; g.fillStyle='#cfe3ff'; g.font='26px Georgia, serif';
+  g.fillText(G.score.toLocaleString('fr-FR')+' pts', 612, 52);
+  function row(y,label,v,max,c1,c2){
+    g.textAlign='left'; g.fillStyle='#cfe3ff'; g.font='600 25px Georgia, serif';
+    g.fillText(label,28,y+26);
+    g.fillStyle='rgba(255,255,255,0.14)';
+    g.beginPath(); g.roundRect(150,y,330,30,15); g.fill();
+    var w=Math.max(0,Math.min(1,max>0?v/max:0))*330;
+    if(w>4){
+      var gr=g.createLinearGradient(150,0,480,0);
+      gr.addColorStop(0,c1); gr.addColorStop(1,c2);
+      g.fillStyle=gr;
+      g.beginPath(); g.roundRect(150,y,w,30,15); g.fill();
+    }
+    g.textAlign='right'; g.fillStyle='#f3e9d2'; g.font='25px Georgia, serif';
+    g.fillText(Math.ceil(Math.max(0,v))+'/'+max,612,y+26);
+  }
+  var low=G.hp<G.maxHp*0.3;
+  row(74,'PV',G.hp,G.maxHp, low?'#d92b1e':'#1fae62', low?'#ffb04e':'#b6ff7a');
+  row(122,'Prāṇa',G.prana,G.maxPrana,'#2456c8','#a8ecff');
+  var y=170;
+  if(G.level>=3){ row(y,'Bouclier',G.aegis,G.maxAegis,'#1e8a7a','#d8fff4'); y+=48; }
+  var need=xpNeed(Math.min(G.level,11));
+  row(y,'XP',G.level>=11?need:G.xp,need,'#b07aff','#ffe9a8'); y+=56;
+  g.textAlign='left'; g.font='24px Georgia, serif';
+  g.fillStyle=G.level<2?'#7c8db0':(G.absorbCd>0?'#9fb2d8':'#ffe9a8');
+  g.fillText(G.level<2?'Absorption : niveau 2':
+    (G.absorbCd>0?'Absorption : '+Math.ceil(G.absorbCd)+' s':'Absorption prête (A/X)'),28,y+24);
+  g.fillStyle=G.level<3?'#7c8db0':(G.aegisCd>0?'#9fb2d8':'#7ae0c8');
+  g.fillText(G.level<3?'Bouclier : niveau 3':
+    (G.aegisCd>0?'Bouclier : '+Math.ceil(G.aegisCd)+' s':'Bouclier prêt (B/Y)'),28,y+58);
+  if(G.announceText && performance.now()<G.announceUntil){
+    g.textAlign='center'; g.fillStyle='#ffe9a8'; g.font='bold 27px Georgia, serif';
+    var txt=G.announceText.length>52?G.announceText.slice(0,52)+'…':G.announceText;
+    g.fillText(txt,320,362);
+  }
+  statusTex.needsUpdate=true;
 }
 function buildFadeSphere(){
   fadeSphere = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14),
@@ -1611,6 +1793,12 @@ function sfx(name,arg){
   else if(name==='gift'){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.7,'triangle',0.13,null,i*0.13); }); }
   else if(name==='bossHit'){ tone(220,0.25,'square',0.12,110); noiseBurst(0.18,0.2,1400); }
   else if(name==='bell'){ tone(1174,1.6,'sine',0.12); tone(1760,1.2,'sine',0.05); }
+  else if(name==='levelup'){ [523,659,784,1046,1318].forEach(function(f,i){ tone(f,0.8,'triangle',0.15,null,i*0.11); });
+    noiseBurst(0.7,0.12,2400); }
+  else if(name==='absorb'){ tone(320,0.55,'sine',0.14,1280); tone(640,0.5,'triangle',0.08,1920,0.06);
+    noiseBurst(0.45,0.1,1800); }
+  else if(name==='aegis'){ tone(196,0.7,'triangle',0.18,392); tone(587,0.6,'sine',0.1,null,0.05);
+    noiseBurst(0.4,0.16,900); }
 }
 function startPad(root){
   if(!AC) return;
@@ -1668,21 +1856,228 @@ function speak(text, speaker, onDone){
 /* ============================================================
    ÉTAT DU JEU
    ============================================================ */
-var G={ state:'menu', door:0, score:0, combo:0, comboT:0, shield:100,
+var G={ state:'menu', door:0, score:0, combo:0, comboT:0,
+        hp:100, maxHp:100, prana:100, maxPrana:100,
+        aegis:0, maxAegis:0, xp:0, level:1,
+        absorbCd:0, aegisCd:0, invulnT:0, hurtFlash:0, secondWindUsed:false,
+        announceText:'', announceUntil:0,
         orbsGot:0, kills:0, lineIdx:0, cancelSpeak:null, speaking:false,
         bossHP:0, bossTimer:0, spawnT:0, enemyT:0, shake:0, startTime:0,
         giftGiven:false, transition:0, gifts:[] };
+
+/* Pouvoirs débloqués par niveau (index = niveau) */
+var POWERS=[
+ null,
+ { name:"Élan du souffle", desc:"F / squeeze : un bond de prāṇa pour esquiver" },
+ { name:"Absorption instantanée", desc:"R / bouton A-X : aspire tout le prāṇa environnant" },
+ { name:"Bouclier de protection", desc:"Absorbe les dégâts · B / bouton B-Y : onde qui repousse les Ombres" },
+ { name:"Régénération pranique", desc:"Tes PV se régénèrent et ton prāṇa revient plus vite" },
+ { name:"Élan fantôme", desc:"Élan moins cher et invulnérable pendant le bond" },
+ { name:"Rayon renforcé", desc:"Tes tirs frappent deux fois plus fort, combo plus long" },
+ { name:"Absorption majeure", desc:"Absorption plus vaste, plus rapide, qui soigne davantage" },
+ { name:"Bouclier solaire", desc:"Bouclier renforcé, onde de protection plus puissante" },
+ { name:"Second souffle", desc:"Une fois par porte, le prāṇa te ramène au lieu de tomber" },
+ { name:"Avatar du prāṇa", desc:"Régénération intense, élan presque gratuit" },
+ { name:"Veilleur de l'Infini", desc:"Tous tes pouvoirs au maximum" }
+];
+function xpNeed(level){ return 100+(level-1)*70; }
+function announce(title, sub){
+  $('announceTitle').textContent=title;
+  $('announceSub').textContent=sub||'';
+  var el=$('announce'); el.classList.add('show');
+  G.announceText=title+(sub?' — '+sub:'');
+  G.announceUntil=performance.now()+3400;
+  clearTimeout(G.announceTimer);
+  G.announceTimer=setTimeout(function(){ el.classList.remove('show'); },3400);
+}
+function applyLevelStats(){
+  G.maxHp=100+(G.level-1)*8+(G.level>=11?20:0);
+  G.maxPrana=100+(G.level-1)*10;
+  G.maxAegis=G.level>=3 ? 30+(G.level>=8?15:0)+(G.level>=11?15:0) : 0;
+}
+function gainXP(n){
+  if(G.level>=11){ G.xp=xpNeed(11); return; }
+  G.xp+=n;
+  var unlocked=[];
+  while(G.level<11 && G.xp>=xpNeed(G.level)){
+    G.xp-=xpNeed(G.level);
+    G.level++;
+    unlocked.push(POWERS[G.level].name);
+  }
+  if(unlocked.length){
+    applyLevelStats();
+    G.hp=Math.min(G.maxHp, G.hp+G.maxHp*0.4);
+    G.prana=G.maxPrana;
+    if(G.level>=3) G.aegis=G.maxAegis;
+    sfx('levelup');
+    burst(new THREE.Vector3(PLAYER.x,2,PLAYER.z), 0xffd24e, 70, 5.5);
+    burst(new THREE.Vector3(PLAYER.x,2.6,PLAYER.z), 0xb07aff, 45, 4);
+    spawnRing(new THREE.Vector3(PLAYER.x,0.25,PLAYER.z), 0xffd24e, 7, 0.9);
+    announce('Niveau '+G.level+' — '+unlocked.join(' · '), POWERS[G.level].desc);
+    scorePop(window.innerWidth/2, window.innerHeight*0.34, 'NIVEAU '+G.level+' !', '#ffe9a8');
+  }
+  updateHUD();
+}
+function flashPrana(){
+  var t=$('pranaTrack');
+  t.classList.remove('denied'); void t.offsetWidth; t.classList.add('denied');
+  scorePop(window.innerWidth/2, window.innerHeight*0.58, 'Prāṇa insuffisant', '#8fd8ff');
+}
+/* Anneaux / bulles d'effet des pouvoirs */
+var FX_RINGS=[];
+function spawnRing(pos,color,targetR,dur,bubble){
+  var mesh;
+  if(bubble){
+    mesh=new THREE.Mesh(new THREE.SphereGeometry(1.7,24,16),
+      new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.34,
+        side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }));
+  } else {
+    mesh=new THREE.Mesh(new THREE.TorusGeometry(1,0.07,10,56),
+      new THREE.MeshBasicMaterial({ color:color, transparent:true, opacity:0.9,
+        depthWrite:false, blending:THREE.AdditiveBlending }));
+    mesh.rotation.x=Math.PI/2;
+  }
+  mesh.position.copy(pos); mesh.userData.noShadow=true;
+  scene.add(mesh);
+  FX_RINGS.push({ mesh:mesh, life:0, dur:dur||0.8, targetR:targetR||6, bubble:!!bubble });
+}
+function updateFxRings(dt){
+  for(var i=FX_RINGS.length-1;i>=0;i--){
+    var r=FX_RINGS[i]; r.life+=dt;
+    var t=Math.min(1,r.life/r.dur), ease=1-Math.pow(1-t,2);
+    if(r.bubble){
+      r.mesh.position.set(PLAYER.x,1.6,PLAYER.z);
+      var bs=1+ease*0.9; r.mesh.scale.set(bs,bs,bs);
+      r.mesh.material.opacity=0.34*(1-t);
+    } else {
+      var s=0.6+(r.targetR-0.6)*ease;
+      r.mesh.scale.set(s,s,1);
+      r.mesh.material.opacity=0.9*(1-t);
+    }
+    if(t>=1){ scene.remove(r.mesh); r.mesh.geometry.dispose(); FX_RINGS.splice(i,1); }
+  }
+}
+/* Niveau 2 : absorption instantanée du prāṇa environnant */
+function absorbPrana(){
+  initAudio();
+  if(G.level<2){
+    announce('Absorption verrouillée','Atteins le niveau 2 pour aspirer le prāṇa environnant');
+    return;
+  }
+  if(G.absorbCd>0) return;
+  if(['challenge','boss','seek','return','open'].indexOf(G.state)<0) return;
+  G.absorbCd=G.level>=7?8:12;
+  var radius=G.level>=7?24:15;
+  var chest=new THREE.Vector3(PLAYER.x,1.6,PLAYER.z);
+  spawnRing(new THREE.Vector3(PLAYER.x,0.3,PLAYER.z), 0xffd24e, radius, 0.85);
+  spawnRing(new THREE.Vector3(PLAYER.x,1.4,PLAYER.z), 0x37c8ff, radius*0.7, 0.7);
+  sfx('absorb');
+  var targets=[];
+  orbs.concat(petals).forEach(function(e){
+    if(distXZ(PLAYER.x,PLAYER.z,e.grp.position.x,e.grp.position.z)<=radius) targets.push(e);
+  });
+  var got=0;
+  targets.forEach(function(e){
+    var kind=e.grp.userData.core.userData.kind;
+    var list=(kind==='petal')?petals:orbs;
+    var still=false;
+    list.forEach(function(x){ if(x.grp===e.grp) still=true; });
+    if(!still) return;
+    fireBolt(e.grp.position.clone(), chest.clone(), kind==='petal'?0xffa8c8:0xffd24e);
+    onHit(e.grp.userData.core, e.grp.position.clone(), null, null);
+    got++;
+  });
+  if(got===0){
+    G.prana=Math.min(G.maxPrana, G.prana+30);
+    G.hp=Math.min(G.maxHp, G.hp+(G.level>=7?10:6));
+    scorePop(window.innerWidth/2, window.innerHeight*0.55, 'Prāṇa ambiant absorbé', '#8fd8ff');
+  } else {
+    scorePop(window.innerWidth/2, window.innerHeight*0.55, 'Absorption ×'+got, '#ffe9a8');
+  }
+  burst(chest, 0xffd24e, 42, 4.5);
+  updateHUD();
+}
+/* Niveau 3 : bouclier de protection — onde repoussante */
+function aegisBurst(){
+  initAudio();
+  if(G.level<3){
+    announce('Bouclier verrouillé','Atteins le niveau 3 pour déployer ton bouclier de protection');
+    return;
+  }
+  if(G.aegisCd>0) return;
+  if(['challenge','boss','seek','return','open'].indexOf(G.state)<0) return;
+  if(G.prana<30){ flashPrana(); return; }
+  G.prana-=30; G.aegisCd=10;
+  G.invulnT=Math.max(G.invulnT, G.level>=8?2.2:1.6);
+  G.aegis=Math.max(G.aegis, G.maxAegis*0.6);
+  var radius=G.level>=8?11:8, push=G.level>=8?8:5.5;
+  spawnRing(new THREE.Vector3(PLAYER.x,1.6,PLAYER.z), 0x37e0c8, radius, 0.8, true);
+  spawnRing(new THREE.Vector3(PLAYER.x,0.3,PLAYER.z), 0x37e0c8, radius, 0.8);
+  sfx('aegis');
+  for(var i=enemies.length-1;i>=0;i--){
+    var e=enemies[i], u=e.grp.userData;
+    var dx=e.grp.position.x-PLAYER.x, dz=e.grp.position.z-PLAYER.z;
+    var dd=Math.sqrt(dx*dx+dz*dz);
+    if(dd>radius) continue;
+    if(u.plasma){
+      burst(e.grp.position.clone(),0x37e0c8,18,3.4);
+      scene.remove(e.grp); enemies.splice(i,1);
+    } else if(dd>0.01){
+      e.grp.position.x+=dx/dd*push;
+      e.grp.position.z+=dz/dd*push;
+      burst(e.grp.position.clone(),0x37e0c8,14,3);
+    }
+  }
+  scorePop(window.innerWidth/2, window.innerHeight*0.55, 'Bouclier de protection !', '#7ae0c8');
+  updateHUD();
+}
 var $=function(id){ return document.getElementById(id); };
 
 function setObjective(txt){ G.objectiveBase=txt; $('objective').textContent=txt; }
+function barPct(v,max){ return Math.max(0,Math.min(100, max>0?v/max*100:0))+'%'; }
 function updateHUD(){
   var d=DOORS[G.door];
   $('doorLabel').textContent='Porte '+(G.door+1)+' / 11 — '+d.era;
   $('doorName').textContent=d.name;
   $('score').textContent=G.score.toLocaleString('fr-FR');
   $('combo').textContent=G.combo>1?('Combo ×'+Math.min(G.combo,5)):'';
-  var bar=$('shieldBar'); bar.style.width=Math.max(0,G.shield)+'%';
-  bar.className=G.shield<32?'low':'';
+  $('levelBadge').textContent='Niveau '+G.level+(G.level>=11?' · MAX':'');
+  $('nextPower').textContent=G.level<11
+    ? ('Niv.'+(G.level+1)+' : '+POWERS[G.level+1].name)
+    : 'Tous les pouvoirs débloqués';
+  var hpBar=$('hpBar');
+  hpBar.style.width=barPct(G.hp,G.maxHp);
+  hpBar.className='statFill hp'+(G.hp<G.maxHp*0.3?' low':'');
+  $('hpVal').textContent=Math.ceil(Math.max(0,G.hp))+'/'+G.maxHp;
+  var pranaBar=$('pranaBar');
+  pranaBar.style.width=barPct(G.prana,G.maxPrana);
+  pranaBar.className='statFill prana'+(G.prana<20?' low':'');
+  $('pranaVal').textContent=Math.floor(G.prana)+'/'+G.maxPrana;
+  $('aegisRow').style.display=G.level>=3?'flex':'none';
+  if(G.level>=3){
+    $('aegisBar').style.width=barPct(G.aegis,G.maxAegis);
+    $('aegisVal').textContent=Math.ceil(G.aegis)+'/'+G.maxAegis;
+  }
+  var need=xpNeed(Math.min(G.level,11));
+  $('xpBar').style.width=G.level>=11?'100%':barPct(G.xp,need);
+  $('xpVal').textContent=G.level>=11?'MAX':(Math.floor(G.xp)+'/'+need);
+  var ab=$('absorbBtn'), gb=$('aegisBtn');
+  if(G.level<2){ ab.innerHTML='Absorption<br>Niv. 2'; ab.className='btn ghost small powerBtn locked'; }
+  else if(G.absorbCd>0){ ab.textContent='Absorption '+Math.ceil(G.absorbCd)+'s'; ab.className='btn ghost small powerBtn cooling'; }
+  else { ab.textContent='Absorber (R)'; ab.className='btn ghost small powerBtn ready'; }
+  if(G.level<3){ gb.innerHTML='Bouclier<br>Niv. 3'; gb.className='btn ghost small powerBtn locked'; }
+  else if(G.aegisCd>0){ gb.textContent='Bouclier '+Math.ceil(G.aegisCd)+'s'; gb.className='btn ghost small powerBtn cooling'; }
+  else { gb.textContent='Bouclier (B)'; gb.className='btn ghost small powerBtn ready'; }
+  var quest=0;
+  if(d.boss) quest=G.state==='boss'?(14-Math.max(0,G.bossHP))/14:0;
+  else if(d.finale) quest=d.orbs?G.orbsGot/d.orbs:0;
+  else quest=(d.orbs+d.enemies)?(G.orbsGot+G.kills)/(d.orbs+d.enemies):0;
+  $('questBar').style.width=Math.max(0,Math.min(100,quest*100))+'%';
+  var bossWrap=$('bossBarWrap');
+  if(G.state==='boss'){
+    bossWrap.style.display='block';
+    $('bossBar').style.width=barPct(Math.max(0,G.bossHP),14);
+  } else bossWrap.style.display='none';
   var dots=$('dots').children;
   for(var i=0;i<dots.length;i++)
     dots[i].className='dot'+(i<G.door?' done':(i===G.door?' now':''));
@@ -1712,19 +2107,48 @@ function addScore(base,x,y,label){
 }
 function damage(amount){
   if(G.state!=='challenge' && G.state!=='boss') return;
+  if(G.invulnT>0){
+    burst(new THREE.Vector3(PLAYER.x,1.6,PLAYER.z), 0x37e0c8, 10, 2.4);
+    return;
+  }
   PLAYER.lastHurt=elapsed;
-  G.shield-=amount; G.combo=0; G.shake=REDUCED?0:0.55;
+  G.combo=0; G.shake=REDUCED?0:0.55; G.hurtFlash=1;
   sfx('hurt');
-  var v=$('vignette'); v.style.opacity=1;
-  setTimeout(function(){ v.style.opacity=0; },190);
+  var rest=amount;
+  if(G.aegis>0){
+    var absorbed=Math.min(G.aegis,rest);
+    G.aegis-=absorbed; rest-=absorbed;
+    if(rest<=0) scorePop(window.innerWidth/2, window.innerHeight*0.6,
+      'Bouclier −'+Math.round(absorbed), '#7ae0c8');
+  }
+  G.hp-=rest;
   updateHUD();
-  if(G.shield<=0) retryDoor();
+  if(G.hp<=0){
+    if(G.level>=9 && !G.secondWindUsed){
+      G.secondWindUsed=true;
+      G.hp=G.maxHp*0.5; G.prana=G.maxPrana; G.aegis=G.maxAegis;
+      G.invulnT=3;
+      sfx('levelup');
+      burst(new THREE.Vector3(PLAYER.x,2,PLAYER.z), 0xffe9a8, 80, 6);
+      spawnRing(new THREE.Vector3(PLAYER.x,0.3,PLAYER.z), 0xffe9a8, 9, 0.9);
+      enemies.forEach(function(e){
+        var dx=e.grp.position.x-PLAYER.x, dz=e.grp.position.z-PLAYER.z;
+        var dd=Math.sqrt(dx*dx+dz*dz);
+        if(dd>0.01 && dd<10){ e.grp.position.x+=dx/dd*7; e.grp.position.z+=dz/dd*7; }
+      });
+      announce('Second souffle','Le prāṇa te ramène, Link… une fois par porte');
+      updateHUD();
+      return;
+    }
+    retryDoor();
+  }
 }
 function retryDoor(){
   clearEntities();
-  G.shield=100; G.combo=0; G.orbsGot=0; G.kills=0;
+  G.hp=G.maxHp; G.prana=G.maxPrana; G.aegis=G.maxAegis;
+  G.combo=0; G.orbsGot=0; G.kills=0; G.secondWindUsed=false;
   resetPlayer();
-  showLine('Le fleuve du temps',"Ton bouclier s'est brisé, Link… mais le fleuve te ramène au seuil de ce monde. Respire, et recommence.",'Clique / Continuer pour reprendre');
+  showLine('Le fleuve du temps',"Tes PV sont tombés à zéro, Link… mais le fleuve te ramène au seuil de ce monde, niveau et pouvoirs intacts. Respire, et recommence.",'Clique / Continuer pour reprendre');
   G.state='retry';
   setObjective('Respire… puis reprends ta quête');
   updateHUD();
@@ -1858,7 +2282,10 @@ function fireBolt(from,to,color){
    ============================================================ */
 function startGame(){
   initAudio();
-  G.door=0; G.score=0; G.combo=0; G.shield=100; G.gifts=[];
+  G.door=0; G.score=0; G.combo=0; G.gifts=[];
+  G.level=1; G.xp=0; applyLevelStats();
+  G.hp=G.maxHp; G.prana=G.maxPrana; G.aegis=0;
+  G.absorbCd=0; G.aegisCd=0; G.invulnT=0; G.secondWindUsed=false;
   G.startTime=performance.now(); resetPlayer();
   $('menu').classList.add('hidden'); $('endScreen').classList.add('hidden');
   $('hud').classList.remove('hidden');
@@ -1867,7 +2294,10 @@ function startGame(){
 }
 function startDoor(idx){
   G.door=idx; G.orbsGot=0; G.kills=0; G.giftGiven=false; G.returnAt=0;
-  G.shield=Math.min(100,G.shield+35);
+  G.hp=Math.min(G.maxHp, G.hp+G.maxHp*0.35);
+  G.prana=Math.min(G.maxPrana, G.prana+50);
+  G.aegis=G.maxAegis; G.secondWindUsed=false;
+  G.absorbCd=0; G.aegisCd=0;
   clearEntities();
   resetPlayer();
   var d=DOORS[idx];
@@ -1958,7 +2388,7 @@ function endGame(){
   $('endRank').textContent=rank;
   $('endText').textContent="Les onze portes sont ouvertes, le vivant est rentré à la maison, "+
     "et même la Grande Gardienne chante à Vaikuntha. Dons recueillis : "+G.gifts.join(' · ')+".";
-  $('endStats').textContent='Prāṇa : '+G.score.toLocaleString('fr-FR')+' points · Voyage : '+mins+' min';
+  $('endStats').textContent='Prāṇa : '+G.score.toLocaleString('fr-FR')+' points · Niveau '+G.level+' · Voyage : '+mins+' min';
   $('endScreen').classList.remove('hidden');
   $('crosshair').style.display='none';
   for(var i=0;i<6;i++)(function(i){ setTimeout(function(){
@@ -1996,33 +2426,39 @@ function shoot(origin, dir, px, py){
 }
 function onHit(obj, point, px, py){
   var kind=obj.userData.kind, d=DOORS[G.door];
-  G.combo++; G.comboT=2.6;
+  G.combo++; G.comboT=G.level>=6?4:2.6;
   if(kind==='orb' || kind==='petal'){
     var list = kind==='orb'?orbs:petals;
     var grp=obj.userData.grp;
     burst(point, kind==='petal'?0xffa8c8:0xffd24e, 26, 3.6);
     scene.remove(grp);
     for(var i=list.length-1;i>=0;i--) if(list[i].grp===grp) list.splice(i,1);
-    G.orbsGot++; G.shield=Math.min(100,G.shield+3);
+    G.orbsGot++;
+    G.prana=Math.min(G.maxPrana, G.prana+14);
+    G.hp=Math.min(G.maxHp, G.hp+2);
+    gainXP(kind==='petal'?25:18);
     sfx('orb', G.combo);
     addScore(100, px, py);
     if(G.state==='challenge') updateObjective();
     if(challengeDone()) onChallengeComplete();
   } else if(kind==='enemy'){
     var egrp=obj.userData.grp;
-    egrp.userData.hp--;
+    egrp.userData.hp-=(G.level>=6?2:1);
     if(egrp.userData.pips) egrp.userData.pips.children.forEach(function(pip,pi2){ pip.visible=pi2<egrp.userData.hp; });
     burst(point, 0xff5a6e, 22, 3.4);
     if(egrp.userData.hp<=0){
       scene.remove(egrp);
       for(var j=enemies.length-1;j>=0;j--) if(enemies[j].grp===egrp) enemies.splice(j,1);
       if(!egrp.userData.plasma) G.kills++; sfx('kill');
+      gainXP(egrp.userData.plasma?10:(egrp.userData.type==='brute'?55:
+        (egrp.userData.type==='cracheur'?45:(egrp.userData.type==='vive'?35:30))));
       addScore(egrp.userData.score||150, px, py);
       if(G.state==='challenge') updateObjective();
       if(G.state==='challenge' && challengeDone()) onChallengeComplete();
     } else { sfx('bossHit'); addScore(40, px, py); }
   } else if(kind==='core'){
-    G.bossHP--; sfx('bossHit');
+    G.bossHP-=(G.level>=6?2:1); sfx('bossHit');
+    gainXP(15);
     burst(point, 0x37c8ff, 34, 4.4);
     addScore(200, px, py);
     if(bossCore) bossCore.scale.setScalar(1.35);
@@ -2158,6 +2594,8 @@ function setupInput(){
   $('turnLeftBtn').addEventListener('click',function(){ initAudio(); turnPlayer(1); });
   $('turnRightBtn').addEventListener('click',function(){ initAudio(); turnPlayer(-1); });
   $('dashBtn').addEventListener('click',function(){ initAudio(); startDash(); });
+  $('absorbBtn').addEventListener('click',function(){ absorbPrana(); });
+  $('aegisBtn').addEventListener('click',function(){ aegisBurst(); });
 
   window.addEventListener('keydown',function(e){
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code)>=0) e.preventDefault();
@@ -2170,6 +2608,8 @@ function setupInput(){
     }
     else if(e.code==='KeyE') interactAction();
     else if(e.code==='KeyF') startDash();
+    else if(e.code==='KeyR') absorbPrana();
+    else if(e.code==='KeyB') aegisBurst();
     else if(e.code==='ArrowLeft'||e.code==='KeyJ') turnPlayer(1);
     else if(e.code==='ArrowRight'||e.code==='KeyL') turnPlayer(-1);
   });
@@ -2217,7 +2657,7 @@ function setupInput(){
     navigator.xr.isSessionSupported('immersive-vr').then(function(ok){
       if(!ok) return;
       $('vrBtn').classList.remove('hidden');
-      $('vrNote').textContent='Casque détecté : joystick gauche pour marcher, joystick droit pour pivoter, gâchette pour tirer, squeeze pour l\'élan.';
+      $('vrNote').textContent='Casque détecté : joystick gauche pour marcher, droit pour pivoter, gâchette pour tirer, squeeze élan, A/X absorption, B/Y bouclier. Tes barres PV / Prāṇa / XP sont en bas à gauche de ta vue.';
     }).catch(function(){});
   }
   $('vrBtn').addEventListener('click',function(){
@@ -2515,6 +2955,25 @@ function tick(){
     updateBeacon(dt);
     if(G.state!=='menu') updateNav(dt);
 
+    updateFxRings(dt);
+    if(G.hurtFlash>0) G.hurtFlash=Math.max(0,G.hurtFlash-dt*3.2);
+    var lowPulse=(G.hp<G.maxHp*0.3 && (G.state==='challenge'||G.state==='boss'))
+      ? 0.4+Math.sin(elapsed*5)*0.18 : 0;
+    $('vignette').style.opacity=Math.max(G.hurtFlash,lowPulse);
+    statusPanel.visible=renderer.xr.isPresenting && G.state!=='menu' && G.state!=='end';
+    if(statusPanel.visible){
+      statusPanelT-=dt;
+      if(statusPanelT<=0){ statusPanelT=0.15; drawStatusPanel(); }
+      var sPos=new THREE.Vector3(), sDir=new THREE.Vector3(), sRight=new THREE.Vector3();
+      camera.getWorldPosition(sPos); camera.getWorldDirection(sDir);
+      sDir.y=0; sDir.normalize();
+      sRight.crossVectors(sDir,new THREE.Vector3(0,1,0)).normalize();
+      statusPanel.position.copy(sPos)
+        .add(sDir.clone().multiplyScalar(2.7))
+        .add(sRight.multiplyScalar(G.panelOn?-1.42:-1.18));
+      statusPanel.position.y=Math.max(0.45,sPos.y-(G.panelOn?1.08:0.88));
+      statusPanel.lookAt(sPos.x,statusPanel.position.y,sPos.z);
+    }
     panel.visible=!!G.panelOn && renderer.xr.isPresenting;
     if(panel.visible){
       var camPos=new THREE.Vector3(), camDir=new THREE.Vector3();
