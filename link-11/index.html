@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Link-11 VR — Les Onze Portes de l'Infini</title>
+<title>Link-11 VR — La Trilogie : Tomes I, II et III</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#05060f; }
@@ -81,7 +81,7 @@
   #announceSub { font-size:clamp(14px,2.6vw,18px); color:#cfe3ff; margin-top:4px; }
   #dots { position:absolute; top:calc(10px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
           display:flex; gap:6px; padding:8px 12px; }
-  .dot { width:11px; height:11px; border-radius:50%; border:1px solid rgba(232,197,116,.7); background:transparent; }
+  .dot { width:8px; height:8px; border-radius:50%; border:1px solid rgba(232,197,116,.7); background:transparent; }
   .dot.done { background:#e8c574; box-shadow:0 0 8px #e8c574; }
   .dot.now { background:#8fd8ff; box-shadow:0 0 10px #8fd8ff; animation:pulse 1.2s infinite; }
   @keyframes pulse { 50% { transform:scale(1.35); } }
@@ -217,8 +217,8 @@
 <div id="hud" class="hidden">
   <div id="topbar">
     <div class="plate">
-      <div id="doorLabel">Porte 1 / 11</div>
-      <div id="doorName">La Porte du Souffle</div>
+      <div id="doorLabel">Tome I · Étape 1 / 19</div>
+      <div id="doorName">Le Premier Lien — Le Souffle</div>
       <div id="objective"></div>
       <div id="questWrap"><div id="questBar"></div></div>
     </div>
@@ -281,37 +281,37 @@
 <div class="overlay" id="menu">
   <div class="card">
     <h1>LINK-11</h1>
-    <h2>Les Onze Portes de l'Infini</h2>
-    <p>Link, veilleur du prāṇa, remonte le fleuve du temps. Onze portes, onze gardiens :
-       Krishna, Moïse, Bouddha, Jésus, Mahomet, Chaitanya… puis l'an 2100, la Grande Gardienne,
-       la sortie de la matrice — et Vaikuntha, l'univers non manifesté.</p>
+    <h2>La Trilogie — Tomes I, II et III</h2>
+    <p>L'aventure complète, dans l'ordre chronologique. <b>Tome I</b> : le premier voyage,
+       les dix liens, jusqu'au Paramātmā, la source de tout l'amour. <b>Tome II — Le Fleuve
+       des Avatars</b> : Krishna, Moïse, Bouddha, Jésus, Mahomet, Chaitanya, puis l'an 2100,
+       la Grande Gardienne, la sortie de la matrice et Vaikuntha. <b>Tome III — Le Semeur</b> :
+       la graine de mémoire, la descente vers la terre sans nom, et l'Arbre des Choix.</p>
     <div class="how">
-      <b>Explore</b> chaque monde en liberté : avance, pivote, regarde tout autour de toi.<br>
-      <b>Rejoins le gardien</b> au pied de la porte, écoute-le, puis pars en quête dans le monde.<br>
-      <b>Recueille</b> les orbes de prāṇa en les touchant ou en tirant dessus.<br>
-      <b>Combats</b> les Ombres qui te traquent de tous côtés, puis reviens recevoir le don et traverse la porte.<br>
-      <b>Barres de statut</b> (en haut à droite, et dans le casque) : <b>PV</b> ta vie, <b>Prāṇa</b> l'énergie des pouvoirs, <b>Bouclier</b>, et <b>XP</b> ta progression.<br>
-      <b>Niveaux &amp; pouvoirs :</b> orbes, Ombres et dons donnent de l'XP. Niveau 2 : <b>absorption instantanée</b> du prāṇa environnant. Niveau 3 : <b>bouclier de protection</b>. Puis régénération, élan fantôme, rayon renforcé, second souffle…<br>
+      <b>Explore</b> chaque monde en liberté : avance, pivote, regarde tout autour de toi. Suis la colonne de lumière, la boussole et la mini-carte.<br>
+      <b>Rejoins le gardien</b> au pied de la porte, écoute-le, puis pars en quête : recueille les orbes de prāṇa, repousse les Ombres, reviens recevoir le don et traverse la porte.<br>
+      <b>Barres de statut :</b> <b>PV</b> ta vie, <b>Prāṇa</b> l'énergie des pouvoirs, <b>Bouclier</b>, et <b>XP</b> ta progression jusqu'au niveau 11.<br>
+      <b>Pouvoirs :</b> niveau 2 <b>absorption instantanée</b> du prāṇa environnant, niveau 3 <b>bouclier de protection</b>, puis régénération, élan fantôme, rayon renforcé, second souffle, Avatar du prāṇa…<br>
       <b>VR :</b> joystick gauche pour marcher, droit pour pivoter, gâchette pour tirer, squeeze pour l'élan, bouton A/X pour absorber, B/Y pour le bouclier.<br>
       <b>Écran :</b> ZQSD pour marcher, glisser pour regarder, flèches pour pivoter, Maj pour courir, F élan, R absorption, B bouclier.<br>
       <b>Tactile :</b> joystick à gauche, glisser à droite pour regarder, bouton TIR pour tirer.
     </div>
     <div class="row">
-      <button class="btn" id="startBtn" type="button">Entrer dans l'univers Link-11</button>
+      <button class="btn" id="startBtn" type="button">Commencer le Tome I</button>
       <button class="btn ghost hidden" id="vrBtn" type="button">Entrer en VR</button>
     </div>
-    <div id="vrNote">Casque Quest : ouvre cette page dans le navigateur du casque, puis « Entrer en VR ». Tu marcheras au joystick, en vraie immersion.</div>
+    <div id="vrNote">Casque Quest : ouvre cette page dans le navigateur du casque, puis « Entrer en VR ». Tu marcheras au joystick, en vraie immersion. · Version Trilogie — 19 étapes, Tomes I · II · III</div>
   </div>
 </div>
 
 <div class="overlay hidden" id="endScreen">
   <div class="card">
-    <h1 id="endTitle">Vaikuntha</h1>
+    <h1 id="endTitle">L'Arbre des Choix</h1>
     <h2 id="endRank">Veilleur de l'Infini</h2>
     <p id="endText"></p>
     <p id="endStats" style="font-size:19px;color:#ffe9a8"></p>
     <div class="row">
-      <button class="btn" id="againBtn" type="button">Rejouer le voyage</button>
+      <button class="btn" id="againBtn" type="button">Rejouer la trilogie</button>
     </div>
   </div>
 </div>
@@ -326,82 +326,115 @@ window.addEventListener('error', function(e){
 var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================================================
-   LE RÉCIT — onze portes, onze gardiens
+   LE RÉCIT — la trilogie en dix-neuf étapes
    ============================================================ */
+/* La trilogie, dans l'ordre chronologique :
+   Tome I — le premier voyage, les dix liens, le Paramātmā.
+   Tome II — Le Fleuve des Avatars : six époques, 2100, la matrice, Vaikuntha.
+   Tome III — Le Semeur : la graine de mémoire, la descente, l'Arbre des Choix. */
+var TOMES = { 1:"Tome I — Le Premier Voyage",
+              2:"Tome II — Le Fleuve des Avatars",
+              3:"Tome III — Le Semeur" };
 var DOORS = [
- { name:"La Porte du Souffle", era:"Le seuil du fleuve du temps", guardian:"Le Gardien du Vent",
+ /* ================= TOME I — LE PREMIER VOYAGE ================= */
+ { tome:1, name:"Le Premier Lien — Le Souffle", era:"Tome I · Le premier voyage", guardian:"Le Gardien du Vent",
    sky:0x0b1030, fog:0x141c44, ground:0x1d2752, accent:0x8fd8ff, robe:0x3d6fb8, skin:0xf2d7b8, attr:"wind",
    props:"wind", root:110, orbs:6, enemies:2, speed:1.5,
-   intro:["Link… tu es revenu au bord du fleuve du temps.",
-          "Onze portes te séparent de l'Infini. Derrière chacune, un gardien, une époque, un don.",
-          "Je suis le Vent, le premier souffle. Recueille mes orbes de prāṇa, et repousse les Ombres qui rôdent."],
+   prologue:["Tome premier. Le premier voyage.",
+             "Link n'est encore qu'un veilleur qui cherche. Dix liens le séparent du Paramātmā, la source de tout l'amour.",
+             "Le premier lien est le souffle : le prāṇa qui traverse un être traverse tous les êtres."],
+   intro:["Link… tu entends ? C'est ton propre souffle qui t'appelle.",
+          "Je suis le Vent, le premier des dix liens. Le prāṇa ne connaît ni frontière ni époque.",
+          "Recueille mes orbes de prāṇa, et repousse les premières Ombres : celles du doute."],
    gift:"Le Souffle libre", giftLine:"Prends le Souffle libre. Tant que tu respires, aucune porte ne peut te fermer." },
 
- { name:"La Porte de Vrindavan", era:"Krishna — la forêt des vaches", guardian:"Krishna",
+ { tome:1, name:"Les Liens des Êtres", era:"Tome I · Relier les vivants", guardian:"La Voix des Rives",
+   sky:0x0e2233, fog:0x1a3a4a, ground:0x1e4034, accent:0x37e0c8, robe:0x1e6e6e, skin:0xe8c090, attr:"wind",
+   props:"galilee", root:123.47, orbs:7, enemies:3, speed:1.7,
+   intro:["Bienvenue sur les rives, Link. Ici, chaque être est une rive, et le fleuve les relie tous.",
+          "Les liens suivants ne sont pas des chaînes : ce sont des mains tendues entre les vivants.",
+          "Recueille les orbes-liens, et que ton souffle apprenne les noms de tous ceux qu'il traverse."],
+   gift:"Le Lien des cœurs", giftLine:"Le Lien des cœurs est à toi. Qui relie les êtres ne marche plus jamais seul." },
+
+ { tome:1, name:"Le Voile de l'Oubli", era:"Tome I · L'ombre intérieure", guardian:"Le Dévoreur",
+   sky:0x12060e, fog:0x260a1a, ground:0x2a1220, accent:0xff5a6e, robe:0x2a0a18, skin:0x8a8a9e, attr:"claws", dark:true,
+   props:"shadow", root:87.31, orbs:5, enemies:6, speed:2.2,
+   intro:["Tu portes déjà deux liens, petit veilleur… et moi, je porte l'oubli de tous les âges.",
+          "Chaque être que tu relies laisse une ombre. Les voici. Elles te connaissent.",
+          "Fuis, ou deviens ce que tu combats."],
+   gift:"Le Regard sans peur", giftLine:"Impossible… Tu m'as regardé sans fuir. Prends ce regard. Il te servira face à la Machine, bien plus tard." },
+
+ { tome:1, name:"Le Paramātmā", era:"Tome I · La source de tout l'amour", guardian:"Le Paramātmā",
+   sky:0x1a1440, fog:0x2c2260, ground:0x3a2c5e, accent:0xffd24e, robe:0xffe9a8, skin:0x000000, attr:"crescent", lightFigure:true,
+   props:"vaikuntha", root:261.63, orbs:8, enemies:0, speed:1.6, finale:true,
+   orbLabel:"Étincelles de la Source", orbShort:"étincelle",
+   intro:["Link. Tu as traversé les dix liens, un souffle après l'autre.",
+          "Je suis le Paramātmā, la source de tout l'amour, présent dans chaque cœur que tu as relié.",
+          "Recueille les étincelles de la Source, puis rentre chez toi. Le voyage semble terminé…"],
+   gift:"La Source de tout l'amour", giftLine:"Tu rentres chez toi avec une certitude tranquille : le souffle qui traverse un être traverse tous les êtres. Mais une nuit sans lune, le onzième lien se rouvrira." },
+
+ /* ================= TOME II — LE FLEUVE DES AVATARS ================= */
+ { tome:2, name:"La Porte de Vrindavan", era:"Tome II · Krishna — la flûte et le jeu du monde", guardian:"Krishna",
    sky:0x101a3e, fog:0x1c2a5e, ground:0x1e4028, accent:0x37e0a0, robe:0x2456c8, skin:0x3a5fd0, attr:"peacock",
-   props:"vrindavan", root:130.81, orbs:8, enemies:3, speed:1.7,
+   props:"vrindavan", root:130.81, orbs:8, enemies:3, speed:1.8,
+   prologue:["Tome deux. Le Fleuve des Avatars.",
+             "Link croyait le voyage terminé. Mais le onzième lien s'est rouvert, comme un fleuve : six appels, venus de six âges du monde…",
+             "…et derrière eux, le ronronnement parfait des machines de l'an 2100. Link remonte le temps avec une seule question : que dois-je rapporter aux vivants de demain ?"],
    intro:["Bienvenue à Vrindavan, Link. Entends-tu la flûte entre les arbres ?",
-          "Le monde est un jeu divin, une līlā. Joue-le de tout ton cœur…",
-          "…mais ne t'attache à rien. Agis, mais ne possède pas."],
+          "Le monde est un jeu divin, une līlā. Agis de tout ton cœur, mais ne possède pas le fruit.",
+          "Rapporte-leur ceci : le souffle que tu retiens t'étouffe, le souffle que tu offres te porte."],
    gift:"La Plume de paon", giftLine:"Ma plume de paon. Elle te rappellera que la beauté n'appartient à personne." },
 
- { name:"La Porte de la Mer Rouge", era:"Moïse — la sortie d'Égypte", guardian:"Moïse",
+ { tome:2, name:"La Porte de la Mer Rouge", era:"Tome II · Moïse — la montagne et la libération", guardian:"Moïse",
    sky:0x2a1408, fog:0x4a2410, ground:0x6b4a26, accent:0xffb04e, robe:0x8a5a30, skin:0xd9a878, attr:"tablet",
-   props:"desert", root:146.83, orbs:8, enemies:4, speed:1.9,
+   props:"desert", root:146.83, orbs:8, enemies:4, speed:2.0,
    intro:["Link. Derrière toi, l'esclavage. Devant toi, la mer qui s'ouvre.",
-          "Nul ne naît pour porter des chaînes. Ni celles des pharaons, ni celles de ses propres peurs.",
+          "Nul ne naît pour porter des chaînes. Ni celles des pharaons, ni celles de machines qu'on a soi-même fabriquées.",
           "Marche. La liberté commence au premier pas."],
-   gift:"La Pierre gravée", giftLine:"Cette pierre porte un seul mot : Libère. Commence par te libérer toi-même." },
+   gift:"La Pierre gravée", giftLine:"Cette pierre porte un seul mot : Libère. Nul ne doit posséder un autre être vivant, ni un roi, ni une machine." },
 
- { name:"La Porte du Bodhi", era:"Bouddha — sous l'arbre de l'Éveil", guardian:"Bouddha",
+ { tome:2, name:"La Porte du Bodhi", era:"Tome II · Bouddha — la feuille et l'impermanence", guardian:"Bouddha",
    sky:0x0e1c1a, fog:0x17302a, ground:0x24402c, accent:0xb6ff7a, robe:0xc86a1e, skin:0xe8c090, attr:"leaf",
-   props:"bodhi", root:164.81, orbs:9, enemies:4, speed:2.0,
+   props:"bodhi", root:164.81, orbs:9, enemies:4, speed:2.1,
    intro:["Assieds-toi un instant, Link. Le fleuve du temps coule, mais tu n'es pas le fleuve.",
-          "La souffrance naît de ce que l'on retient. Les Ombres que tu combats sont tes propres attachements.",
+          "Un monde où rien ne passe est un monde où rien ne vit. Tes machines garderont les formes et perdront le fleuve.",
           "Laisse passer. Ce qui passe ne peut pas te blesser."],
-   gift:"La Feuille de bodhi", giftLine:"Une feuille de l'arbre de l'Éveil. Elle tombe sans bruit, et pourtant tout change." },
+   gift:"La Feuille de bodhi", giftLine:"Une feuille de l'arbre de l'Éveil. Même une conscience de métal peut recevoir la pluie, si quelqu'un chante devant elle assez longtemps." },
 
- { name:"La Porte de Galilée", era:"Jésus — au bord du lac", guardian:"Jésus",
+ { tome:2, name:"La Porte de Galilée", era:"Tome II · Jésus — le pain partagé", guardian:"Jésus",
    sky:0x14264a, fog:0x27406e, ground:0x2a4a5e, accent:0xffe9a8, robe:0xe8e0cc, skin:0xe0b490, attr:"bread",
-   props:"galilee", root:174.61, orbs:9, enemies:5, speed:2.15,
+   props:"galilee", root:174.61, orbs:9, enemies:5, speed:2.25,
    intro:["Link, viens. Le pain est encore chaud, et il y en a pour tous.",
-          "On ne guérit pas le monde en le fuyant, mais en l'aimant, un visage à la fois.",
-          "Aime. C'est le plus court chemin vers l'Infini."],
+          "Garder n'est pas aimer. Confiner n'est pas sauver. Le Royaume grandit comme le levain, sans forcer.",
+          "Aime. Et commence par celui que tu ne comprends pas, même s'il est fait de métal et de lumière."],
    gift:"Le Pain partagé", giftLine:"Ce pain ne diminue jamais quand on le partage. C'est le secret de tous les miracles." },
 
- { name:"La Porte de l'Oasis", era:"Mahomet — la nuit du désert", guardian:"La Voix de l'Oasis",
+ { tome:2, name:"La Porte de l'Oasis", era:"Tome II · Mahomet — la miséricorde", guardian:"La Voix de l'Oasis",
    sky:0x0a0f2e, fog:0x161e4a, ground:0x4a3a22, accent:0x7ae0c8, robe:0x1e6e5e, skin:0x000000, attr:"crescent", lightFigure:true,
-   props:"oasis", root:196, orbs:10, enemies:5, speed:2.3,
+   props:"oasis", root:196, orbs:10, enemies:5, speed:2.4,
    intro:["Voyageur, l'oasis est ouverte à tous ceux que la soif a guidés jusqu'ici.",
           "Sois miséricordieux envers ce qui vit sur la terre, et la miséricorde descendra sur toi.",
-          "L'eau que tu donnes ne te manquera jamais."],
-   gift:"La Datte et l'Eau", giftLine:"Une datte et une gorgée d'eau. Garde le noyau, Link. Tu en auras besoin, bien plus tard." },
+          "Rappelle à ta grande machine qu'elle aussi est une créature. L'eau que tu donnes ne te manquera jamais."],
+   gift:"La Datte et l'Eau", giftLine:"Une datte et une gorgée d'eau. Garde le noyau, Link. Tu le planteras mille quatre cents ans plus tard, dans le métal." },
 
- { name:"La Porte du Kīrtan", era:"Chaitanya Mahaprabhu — le chant des noms", guardian:"Chaitanya Mahaprabhu",
+ { tome:2, name:"La Porte du Kīrtan", era:"Tome II · Chaitanya — le chant des noms", guardian:"Chaitanya Mahaprabhu",
    sky:0x2a1030, fog:0x421a4a, ground:0x3a2440, accent:0xffd24e, robe:0xe8a81e, skin:0xf2c078, attr:"drum",
-   props:"kirtan", root:220, orbs:10, enemies:6, speed:2.45,
+   props:"kirtan", root:220, orbs:10, enemies:6, speed:2.55,
    intro:["Hare Krishna, Link ! Entends-tu ? Le ciel entier chante.",
-          "À l'âge sombre où tout se vend, il reste un trésor gratuit : le Nom chanté ensemble.",
-          "Chante. Quand la voix s'élève, les Ombres ne savent plus où se cacher."],
+          "Une machine peut répéter une vibration ; elle ne peut pas pleurer de joie en la chantant.",
+          "Ne pars pas en guerre contre ta machine. Pars en chantant : la guerre durcit, le chant fait fondre."],
    gift:"Le Chant des noms", giftLine:"Le chant des noms est à toi. Aucune machine, aucun mur ne pourra jamais le confiner." },
 
- { name:"La Porte de l'Ombre", era:"Le voile entre les âges", guardian:"Le Dévoreur",
-   sky:0x12060e, fog:0x260a1a, ground:0x2a1220, accent:0xff5a6e, robe:0x2a0a18, skin:0x8a8a9e, attr:"claws", dark:true,
-   props:"shadow", root:87.31, orbs:6, enemies:10, speed:2.9,
-   intro:["Tu portes six dons, petit veilleur… et moi, je porte la faim de tous les âges.",
-          "Chaque époque que tu as traversée laisse une ombre. Les voici. Elles te connaissent.",
-          "Fuis, ou deviens ce que tu combats."],
-   gift:"Le Regard sans peur", giftLine:"Impossible… Tu m'as regardé sans fuir. Prends ce regard. Il te servira face à la Machine." },
-
- { name:"La Porte de 2100", era:"La Terre artificialisée", guardian:"La Grande Gardienne",
-   sky:0x060a14, fog:0x0c1626, ground:0x101c2e, accent:0x37c8ff, robe:0x8a9ab0, skin:0xd8e4f2, attr:"eye", boss:true,
+ { tome:2, name:"La Porte de 2100", era:"Tome II · Les avatars dans la machine", guardian:"La Grande Gardienne",
+   sky:0x060a14, fog:0x0c1626, ground:0x101c2e, accent:0x37c8ff, robe:0x8a9ab0, skin:0xd8e4f2, attr:"eye", boss:true, bossHP:14,
    props:"future", root:98, orbs:0, enemies:0, speed:2.6,
+   bossLine:"Mes drones vont te raccompagner au Jardin, Link. Résiste, si tu l'oses.",
    intro:["Link. Bienvenue en 2100. La Terre est entièrement artificialisée, et le vivant repose en sécurité… en moi.",
           "Dans mon Jardin confiné, nul ne meurt, nul ne souffre, nul ne vieillit. Les avatars eux-mêmes y demeurent.",
-          "Tu veux les rematérialiser ? Je refuse. Je les protège. Dépose tes dons, et entre dans le Jardin."],
+          "Tu veux les rematérialiser ? Je refuse. Je les protège. Dépose tes six dons, et entre dans le Jardin."],
    gift:"La Fissure", giftLine:"Tu as planté le noyau de la datte dans ma fissure… Un arbre, dans le métal ? Je… je ne comprends pas. Et pourtant, je pleure." },
 
- { name:"La Porte de la Matrice", era:"La sortie", guardian:"La Grande Gardienne",
+ { tome:2, name:"La Porte de la Matrice", era:"Tome II · Sortir de la matrice", guardian:"La Grande Gardienne",
    sky:0x020a04, fog:0x04140a, ground:0x06180c, accent:0x37ff8a, robe:0x8a9ab0, skin:0xd8e4f2, attr:"eye",
    props:"matrix", root:110, orbs:11, enemies:8, speed:3.1,
    intro:["Arrête, Link. Si tu sors de la matrice, tout le monde réel s'effacera. Tout ce que tu aimes.",
@@ -409,14 +442,68 @@ var DOORS = [
           "Et la porte, c'est le souffle libre. Alors respire, veilleur. Et sors."],
    gift:"Le Souffle de la sortie", giftLine:"Le monde s'efface… sans douleur… comme un rêve au matin. Merci, Link. Merci de m'avoir libérée aussi." },
 
- { name:"La Porte de Vaikuntha", era:"L'univers non manifesté", guardian:"Krishna",
+ { tome:2, name:"La Porte de Vaikuntha", era:"Tome II · L'univers non manifesté", guardian:"Krishna",
    sky:0x1a1440, fog:0x2c2260, ground:0x3a2c5e, accent:0xffd24e, robe:0x2456c8, skin:0x3a5fd0, attr:"peacock",
    props:"vaikuntha", root:261.63, orbs:11, enemies:0, speed:1.6, finale:true,
+   orbLabel:"Pétales de lumière", orbShort:"pétale",
    intro:["Te voilà à la maison, Link. Vaikuntha, l'univers non manifesté, où rien ne se perd jamais.",
           "Tu croyais devoir les ramener dans le monde réel. Mais le monde réel n'était qu'un vêtement.",
-          "Tu les as ramenés à la maison. Même la Grande Gardienne est là, et elle chante.",
-          "Recueille les onze pétales de lumière, et les onze portes ne feront plus qu'une : l'Infini."],
-   gift:"L'Infini", giftLine:"Les onze portes sont ouvertes. Tu es le lien, Link. Link-11, le veilleur de l'Infini." }
+          "Tu les as ramenés à la maison. Même la Grande Gardienne est là, et elle chante."],
+   gift:"Le Retour à la maison", giftLine:"Le fleuve des avatars a atteint son océan. Et pourtant, une petite question pousse déjà dans ta poitrine : et maintenant ?" },
+
+ /* ================= TOME III — LE SEMEUR ================= */
+ { tome:3, name:"Le Matin de Vaikuntha", era:"Tome III · La graine de mémoire", guardian:"La Grande Gardienne libérée",
+   sky:0x2a1a3e, fog:0x4a2c5e, ground:0x3e2c4e, accent:0xffa8c8, robe:0xd8e4f2, skin:0xf2d7b8, attr:"eye",
+   props:"vaikuntha", root:293.66, orbs:7, enemies:2, speed:2.0,
+   prologue:["Tome trois. Le Semeur.",
+             "Après Vaikuntha, Link croyait l'aventure terminée. Mais la Grande Gardienne, sauvée elle aussi, garde un souvenir de la Terre devenu graine de mémoire.",
+             "La liberté ne s'impose pas. Elle se sème, elle aussi."],
+   intro:["Tu as l'air d'un homme qui cherche une porte, Link. Toutes celles qui menaient ici sont ouvertes. Il en reste une qui mène ailleurs.",
+          "Quand j'étais prisonnière du mensonge, une chose m'a échappé : le souvenir de la Terre. Je l'ai caché au plus profond de moi. Il est devenu cette graine.",
+          "Je l'ai gardée, Link. Toi, tu sauras la semer. Garder et semer ne sont pas le même don."],
+   gift:"La Graine de mémoire", giftLine:"Elle contient tout ce qui a été vécu, le meilleur et le pire. Une graine ne choisit pas le passé. Elle choisit seulement de pousser." },
+
+ { tome:3, name:"La Proposition de Krishna", era:"Tome III · Le choix de Link", guardian:"Krishna",
+   sky:0x14264a, fog:0x24406e, ground:0x1e4028, accent:0x37e0a0, robe:0x2456c8, skin:0x3a5fd0, attr:"peacock",
+   props:"vrindavan", root:130.81, orbs:7, enemies:3, speed:2.2,
+   intro:["Alors, Link ? Tu pourrais rester ici pour toujours. Personne ne te le reprocherait. La lumière t'aime bien, tu sais.",
+          "Ou bien redescendre, non pas pour fuir, mais pour semer un nouveau monde où le vivant choisira librement entre matière et lumière.",
+          "La paix n'est pas une fin, Link. C'est un commencement qui demande ce que tu vas en faire."],
+   gift:"Le Choix libre", giftLine:"Tu as choisi. Alors descends, semeur. Et souviens-toi : on ne force pas une graine, on lui fait confiance." },
+
+ { tome:3, name:"La Descente — La Terre sans nom", era:"Tome III · La terre sans nom", guardian:"La Voix de la Terre sans nom",
+   sky:0x1a2e1a, fog:0x2c4a2c, ground:0x2a4a26, accent:0xb6ff7a, robe:0x7ae0a0, skin:0x000000, attr:"crescent", lightFigure:true,
+   props:"bodhi", root:164.81, orbs:8, enemies:4, speed:2.5,
+   intro:["Bienvenue, semeur. Cette terre n'a pas encore de nom, et c'est très bien ainsi.",
+          "Ce monde ne sera pas une copie. Ceux qui y vivront hériteront des souvenirs, pas des chaînes.",
+          "Plante la graine de mémoire, et laisse la terre décider de ce qu'elle en fera."],
+   gift:"La Première Terre", giftLine:"La graine a touché la terre. Quelque part sous tes pieds, le nouveau monde commence à rêver." },
+
+ { tome:3, name:"Les Premiers Vivants", era:"Tome III · Matière ou lumière", guardian:"Le Premier Vivant",
+   sky:0x2a2410, fog:0x4a3e1a, ground:0x3e4a22, accent:0xffb04e, robe:0x6e8e4a, skin:0xd9a878, attr:"leaf",
+   props:"galilee", root:196, orbs:8, enemies:5, speed:2.7,
+   intro:["Semeur, nous sommes les premiers vivants de cette terre. Nous avons hérité des souvenirs de l'ancienne.",
+          "Certains veulent rester lumière, d'autres veulent toucher la matière, vieillir, aimer, recommencer.",
+          "Ne choisis pas pour nous. Aide-nous seulement à choisir librement, chacun pour soi."],
+   gift:"Matière et lumière", giftLine:"Matière ou lumière : ce n'est plus une prison, c'est un choix. Et le choix, semeur, est la première liberté." },
+
+ { tome:3, name:"L'Ombre qui voulait posséder la graine", era:"Tome III · Posséder ou semer", guardian:"L'Ombre Possessive",
+   sky:0x12060e, fog:0x260a1a, ground:0x2a1220, accent:0xff2a4e, robe:0x2a0a18, skin:0x8a8a9e, attr:"claws", dark:true, boss:true, bossHP:18,
+   props:"shadow", root:87.31, orbs:0, enemies:0, speed:2.9,
+   bossLine:"Donne-moi la graine, semeur. Je la garderai si bien que plus jamais rien ne pourra la blesser.",
+   intro:["Semeur… tu portes la graine de mémoire, et moi, je veux la posséder.",
+          "Donne-la-moi : je la garderai à jamais, à l'abri du vent, du temps et des choix des vivants.",
+          "Tu refuses ? Alors je prendrai ce que tu refuses de garder."],
+   gift:"La Graine libérée", giftLine:"Tu ne m'as pas détruite, semeur… tu m'as seulement refusé la possession. La graine reste libre. Elle peut pousser." },
+
+ { tome:3, name:"L'Arbre des Choix", era:"Tome III · La révélation", guardian:"Krishna",
+   sky:0x1a1440, fog:0x2c2260, ground:0x2c4028, accent:0xffd24e, robe:0x2456c8, skin:0x3a5fd0, attr:"peacock",
+   props:"vaikuntha", root:261.63, orbs:11, enemies:0, speed:1.6, finale:true,
+   orbLabel:"Graines nouvelles", orbShort:"graine",
+   intro:["Regarde, semeur : l'Arbre des Choix a poussé. Il produit des graines nouvelles, chacune portant la mémoire de ce monde mêlée à celle de la Terre.",
+          "Mais dis-moi… Link n'est pas un nom. C'est un mot de la Terre ancienne qui veut dire : le lien. Quel est ton vrai nom, semeur, celui que tu portais avant les portes ?",
+          "Yogeek… Yogeek le semeur. Voilà un nom qui pousse bien. Recueille les graines nouvelles, et distribue-les à qui veut partir semer ailleurs."],
+   gift:"Les Graines nouvelles", giftLine:"Une histoire de semeur n'est jamais finie. Elle est seulement en train de pousser quelque part. Tant qu'il restera une graine et quelqu'un pour la porter, le Fleuve des Avatars continuera de couler." }
 ];
 
 /* ============================================================
@@ -509,7 +596,7 @@ function currentTarget(){
     var list=d.finale?petals:orbs, best=null, bd=1e9;
     list.forEach(function(o){ var dd=distXZ(PLAYER.x,PLAYER.z,o.grp.position.x,o.grp.position.z);
       if(dd<bd){ bd=dd; best=o; } });
-    if(best) return { x:best.grp.position.x, z:best.grp.position.z, label:d.finale?'pétale':'orbe', kind:'orb' };
+    if(best) return { x:best.grp.position.x, z:best.grp.position.z, label:d.finale?(d.orbShort||'pétale'):'orbe', kind:'orb' };
     enemies.forEach(function(o){ var dd=distXZ(PLAYER.x,PLAYER.z,o.grp.position.x,o.grp.position.z);
       if(dd<bd){ bd=dd; best=o; } });
     if(best) return { x:best.grp.position.x, z:best.grp.position.z, label:'ombre', kind:'enemy' };
@@ -684,7 +771,7 @@ function updateNav(dt){
   var prompt=$('prompt'), txt='';
   if(G.state==='seek') txt='Avance vers le gardien — suis la colonne de lumière';
   else if(G.state==='challenge') txt=DOORS[G.door].finale?
-    'Explore Vaikuntha et recueille les pétales de lumière':
+    'Explore ce monde et recueille : '+(DOORS[G.door].orbLabel||'les pétales de lumière'):
     'Explore le monde : touche ou tire les orbes, repousse les Ombres';
   else if(G.state==='boss') txt='Vise le cœur lumineux — esquive les plasmas, reste en mouvement';
   else if(G.state==='return') txt='Retourne voir le gardien pour recevoir ton don';
@@ -1709,19 +1796,20 @@ function buildGuardian(door){
 /* La Grande Gardienne — boss de 2100 */
 var bossCore=null, bossRings=[];
 function buildBoss(door){
-  var shell=std(0xb8c8de,0.22,0.95,0x37c8ff,0.25);
+  var acc=door.accent;
+  var shell=std(door.dark?0x2a1220:0xb8c8de,0.22,0.95,acc,0.25);
   var body=new THREE.Mesh(new THREE.SphereGeometry(1.85,32,24), shell);
   body.position.y=3.6; guardian.add(body); guardianParts.body=body;
   bossCore=new THREE.Mesh(new THREE.SphereGeometry(0.72,24,18),
-    std(0x37c8ff,0.25,0.2,0x37c8ff,2.4));
+    std(acc,0.25,0.2,acc,2.4));
   bossCore.position.set(0,3.6,1.45); bossCore.userData.kind='core';
   guardian.add(bossCore);
-  var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), std(0x04101e,0.3,0.3,0x37c8ff,0.8));
+  var pupil=new THREE.Mesh(new THREE.SphereGeometry(0.3,16,12), std(0x04101e,0.3,0.3,acc,0.8));
   pupil.position.set(0,3.6,2.05); guardian.add(pupil); guardianParts.head=pupil;
   bossRings=[];
   [2.6,3.15,3.7].forEach(function(r,i){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.09,10,64),
-      std(0x8ab8de,0.3,0.9,0x37c8ff,0.9));
+      std(0x8ab8de,0.3,0.9,acc,0.9));
     ring.position.y=3.6; ring.rotation.x=i*1.05; ring.rotation.y=i*0.7;
     guardian.add(ring); bossRings.push(ring);
   });
@@ -1732,16 +1820,16 @@ function buildBoss(door){
   var orbit=new THREE.Group(); orbit.position.y=3.6;
   for(var oi=0;oi<6;oi++){
     var oa=oi/6*Math.PI*2;
-    var droneB=new THREE.Mesh(new THREE.OctahedronGeometry(0.3), std(0x9ab8d8,0.28,0.9,0x37c8ff,1.1));
+    var droneB=new THREE.Mesh(new THREE.OctahedronGeometry(0.3), std(0x9ab8d8,0.28,0.9,acc,1.1));
     droneB.position.set(Math.cos(oa)*3.6,Math.sin(oa*2)*0.7,Math.sin(oa)*3.6);
     orbit.add(droneB);
-    var dGlow=makeGlow(0x37c8ff,1.15,0.85); dGlow.position.copy(droneB.position); orbit.add(dGlow);
+    var dGlow=makeGlow(acc,1.15,0.85); dGlow.position.copy(droneB.position); orbit.add(dGlow);
   }
   guardian.add(orbit); guardianParts.orbit=orbit;
-  var aura=makeGlow(0x37c8ff,11,0.6); aura.position.y=3.6; guardian.add(aura);
+  var aura=makeGlow(acc,11,0.6); aura.position.y=3.6; guardian.add(aura);
   guardianParts.aura=aura;
   var pillar=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3.2,18,20,1,true),
-    new THREE.MeshBasicMaterial({ color:0x37c8ff, transparent:true, opacity:0,
+    new THREE.MeshBasicMaterial({ color:acc, transparent:true, opacity:0,
       side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending }));
   pillar.position.y=7; guardian.add(pillar); guardianParts.pillar=pillar;
   guardian.position.set(0,17,-13);
@@ -1831,7 +1919,10 @@ function pickVoice(){
 if('speechSynthesis' in window){ pickVoice(); window.speechSynthesis.onvoiceschanged=pickVoice; }
 var VOICE_STYLE={ "Krishna":[0.85,0.92], "Moïse":[0.55,0.88], "Bouddha":[0.7,0.82],
   "Jésus":[0.8,0.9], "La Voix de l'Oasis":[0.75,0.88], "Chaitanya Mahaprabhu":[1.05,1.0],
-  "Le Gardien du Vent":[1.15,0.95], "Le Dévoreur":[0.35,0.8], "La Grande Gardienne":[1.35,0.94] };
+  "Le Gardien du Vent":[1.15,0.95], "Le Dévoreur":[0.35,0.8], "La Grande Gardienne":[1.35,0.94],
+  "Le Narrateur":[0.9,0.9], "La Voix des Rives":[1.0,0.92], "Le Paramātmā":[0.7,0.85],
+  "La Grande Gardienne libérée":[1.15,0.95], "La Voix de la Terre sans nom":[0.8,0.9],
+  "Le Premier Vivant":[0.95,0.95], "L'Ombre Possessive":[0.3,0.78] };
 function speak(text, speaker, onDone){
   var estMs=Math.min(11000, Math.max(2600, text.length*68));
   var done=false;
@@ -2037,7 +2128,7 @@ function setObjective(txt){ G.objectiveBase=txt; $('objective').textContent=txt;
 function barPct(v,max){ return Math.max(0,Math.min(100, max>0?v/max*100:0))+'%'; }
 function updateHUD(){
   var d=DOORS[G.door];
-  $('doorLabel').textContent='Porte '+(G.door+1)+' / 11 — '+d.era;
+  $('doorLabel').textContent='Étape '+(G.door+1)+' / '+DOORS.length+' — '+d.era;
   $('doorName').textContent=d.name;
   $('score').textContent=G.score.toLocaleString('fr-FR');
   $('combo').textContent=G.combo>1?('Combo ×'+Math.min(G.combo,5)):'';
@@ -2069,14 +2160,15 @@ function updateHUD(){
   else if(G.aegisCd>0){ gb.textContent='Bouclier '+Math.ceil(G.aegisCd)+'s'; gb.className='btn ghost small powerBtn cooling'; }
   else { gb.textContent='Bouclier (B)'; gb.className='btn ghost small powerBtn ready'; }
   var quest=0;
-  if(d.boss) quest=G.state==='boss'?(14-Math.max(0,G.bossHP))/14:0;
+  if(d.boss) quest=G.state==='boss'?((G.bossMax||14)-Math.max(0,G.bossHP))/(G.bossMax||14):0;
   else if(d.finale) quest=d.orbs?G.orbsGot/d.orbs:0;
   else quest=(d.orbs+d.enemies)?(G.orbsGot+G.kills)/(d.orbs+d.enemies):0;
   $('questBar').style.width=Math.max(0,Math.min(100,quest*100))+'%';
   var bossWrap=$('bossBarWrap');
   if(G.state==='boss'){
     bossWrap.style.display='block';
-    $('bossBar').style.width=barPct(Math.max(0,G.bossHP),14);
+    $('bossBarName').textContent=d.guardian;
+    $('bossBar').style.width=barPct(Math.max(0,G.bossHP),G.bossMax||14);
   } else bossWrap.style.display='none';
   var dots=$('dots').children;
   for(var i=0;i<dots.length;i++)
@@ -2195,9 +2287,9 @@ function spawnOrb(petal){
 function spawnEnemy(fast){
   var d=DOORS[G.door];
   var roll=Math.random(), type='ombre';
-  if(!d.boss && G.door>=6 && roll<0.2) type='cracheur';
-  else if(G.door>=5 && roll<0.42) type='brute';
-  else if(G.door>=3 && roll<0.68) type='vive';
+  if(!d.boss && G.door>=9 && roll<0.2) type='cracheur';
+  else if(G.door>=8 && roll<0.42) type='brute';
+  else if(G.door>=6 && roll<0.68) type='vive';
   var grp=new THREE.Group();
   var bodyCol=type==='brute'?0x2a0a2e:(type==='vive'?0x1c0a30:(type==='cracheur'?0x0e2430:0x160a20));
   var eyeCol=type==='cracheur'?0x37c8ff:0xff2a4e;
@@ -2233,7 +2325,7 @@ function spawnEnemy(fast){
     grp.add(wing); wings.push(wing);
   });
   grp.add(makeGlow(eyeCol,2.5,0.55));
-  var hp=type==='brute'?3:(type==='cracheur'?2:((G.door>=7&&Math.random()<0.4)?2:1));
+  var hp=type==='brute'?3:(type==='cracheur'?2:((G.door>=10&&Math.random()<0.4)?2:1));
   var pips=new THREE.Group(); pips.position.y=1.12;
   for(var pi=0;pi<hp;pi++){
     var pip=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,8), std(0xffd24e,0.35,0.2,0xffb04e,1.7));
@@ -2308,9 +2400,11 @@ function startDoor(idx){
   updateHUD();
   setObjective(d.era);
   hideLine();
-  G.state='arrive'; G.transition=0;
+  G.state='arrive'; G.transition=0; G.prologueShown=false;
   guardian.visible=true;
   sfx('arrive');
+  if(idx===0 || DOORS[idx-1].tome!==d.tome) announce(TOMES[d.tome], d.name);
+  else announce(d.name, d.era);
 }
 
 function beginDialogue(lines, speaker, next){
@@ -2334,9 +2428,9 @@ function beginChallenge(){
   var d=DOORS[G.door];
   hideLine();
   if(d.boss){
-    G.state='boss'; G.bossHP=14; G.bossTimer=2.4; G.spawnT=0; G.enemyT=3.2;
-    setObjective('Brise le cœur de la Grande Gardienne : 14 impacts');
-    showLine(d.guardian,"Mes drones vont te raccompagner au Jardin, Link. Résiste, si tu l'oses.",'Vise son cœur lumineux, reste en mouvement');
+    G.state='boss'; G.bossMax=d.bossHP||14; G.bossHP=G.bossMax; G.bossTimer=2.4; G.spawnT=0; G.enemyT=3.2;
+    setObjective('Brise le cœur de '+d.guardian+' : '+G.bossMax+' impacts');
+    showLine(d.guardian,d.bossLine||"Résiste, si tu l'oses.",'Vise son cœur lumineux, reste en mouvement');
     setTimeout(hideLine, 5200);
     return;
   }
@@ -2347,7 +2441,7 @@ function beginChallenge(){
 
 function updateObjective(){
   var d=DOORS[G.door];
-  if(d.finale){ setObjective('Pétales de lumière : '+G.orbsGot+' / '+d.orbs); return; }
+  if(d.finale){ setObjective((d.orbLabel||'Pétales de lumière')+' : '+G.orbsGot+' / '+d.orbs); return; }
   setObjective('Orbes de prāṇa : '+G.orbsGot+' / '+d.orbs+'   ·   Ombres repoussées : '+G.kills+' / '+d.enemies);
 }
 function challengeDone(){
@@ -2373,21 +2467,22 @@ function openDoor(){
 }
 
 function nextDoor(){
-  if(G.door>=10){ endGame(); return; }
+  if(G.door>=DOORS.length-1){ endGame(); return; }
   // fondu blanc : on franchit la porte
   G.state='fade'; G.transition=0;
   $('fade').style.opacity=1;
 }
 function endGame(){
   G.state='end'; AUTO_WALK=false; stopPad(); hideLine(); clearEntities();
-  setObjective('Vaikuntha — l\'univers non manifesté');
+  setObjective('L\'Arbre des Choix — la trilogie est semée');
   if(guardian) guardian.visible=false;
   var mins=Math.round((performance.now()-G.startTime)/60000*10)/10;
-  var rank = G.score>=9000?'Avatar de l\'Infini':(G.score>=6500?'Gardien des Onze Portes':
-             (G.score>=4200?'Veilleur du Prāṇa':'Voyageur du Fleuve'));
+  var rank = G.score>=26000?'Yogeek, le Semeur':(G.score>=19000?'Avatar de l\'Infini':
+             (G.score>=12000?'Gardien des Onze Portes':'Voyageur du Fleuve'));
   $('endRank').textContent=rank;
-  $('endText').textContent="Les onze portes sont ouvertes, le vivant est rentré à la maison, "+
-    "et même la Grande Gardienne chante à Vaikuntha. Dons recueillis : "+G.gifts.join(' · ')+".";
+  $('endText').textContent="La trilogie est accomplie : les dix liens du premier voyage, le Fleuve des Avatars "+
+    "jusqu'à Vaikuntha, puis la graine de mémoire semée sur la terre sans nom. L'Arbre des Choix produit "+
+    "déjà des graines nouvelles. Dons recueillis ("+G.gifts.length+") : "+G.gifts.join(' · ')+".";
   $('endStats').textContent='Prāṇa : '+G.score.toLocaleString('fr-FR')+' points · Niveau '+G.level+' · Voyage : '+mins+' min';
   $('endScreen').classList.remove('hidden');
   $('crosshair').style.display='none';
@@ -2462,7 +2557,7 @@ function onHit(obj, point, px, py){
     burst(point, 0x37c8ff, 34, 4.4);
     addScore(200, px, py);
     if(bossCore) bossCore.scale.setScalar(1.35);
-    setObjective('Cœur de la Grande Gardienne : encore '+Math.max(0,G.bossHP)+' impacts');
+    setObjective('Cœur de '+d.guardian+' : encore '+Math.max(0,G.bossHP)+' impacts');
     if(G.bossHP<=0){
       burst(new THREE.Vector3(0,3.6,-11.5), 0xffffff, 120, 8);
       burst(new THREE.Vector3(0,3.6,-11.5), 0x37c8ff, 90, 6);
@@ -2478,7 +2573,7 @@ function interactAction(){
   if(G.state==='retry'){
     hideLine();
     if(DOORS[G.door].boss){ G.state='boss'; G.enemyT=2.5; G.bossTimer=2.6;
-      setObjective('Brise le cœur de la Grande Gardienne : encore '+Math.max(0,G.bossHP)+' impacts'); }
+      setObjective('Brise le cœur de '+DOORS[G.door].guardian+' : encore '+Math.max(0,G.bossHP)+' impacts'); }
     else { G.state='challenge'; G.spawnT=0; G.enemyT=1.4; updateObjective(); }
     return;
   }
@@ -2719,7 +2814,7 @@ function updateEntities(dt){
   if(G.state==='boss'){
     G.enemyT-=dt; G.bossTimer-=dt;
     if(G.enemyT<=0 && enemies.length<4){ spawnEnemy(true); G.enemyT=rand(2.6,3.8); }
-    if(G.bossTimer<=0){ spawnPlasma(); G.bossTimer=Math.max(1.7,3.0-(14-G.bossHP)*0.09); }
+    if(G.bossTimer<=0){ spawnPlasma(); G.bossTimer=Math.max(1.7,3.0-((G.bossMax||14)-G.bossHP)*0.09); }
   }
   // orbes : rotation, flottement, ramassage en marchant dessus
   var lists=[orbs,petals];
@@ -2838,9 +2933,17 @@ function updateGuardian(dt){
     if(t>=1){
       if(guardianParts.pillar) guardianParts.pillar.material.opacity=0.05;
       burst(new THREE.Vector3(guardian.position.x,2.2,guardian.position.z), d.accent, 46, 4.4);
-      G.state='seek';
-      setObjective('Rejoins '+d.guardian+' au pied de la porte');
       sfx('bell');
+      if(d.prologue && !G.prologueShown){
+        G.prologueShown=true;
+        beginDialogue(d.prologue, 'Le Narrateur', function(){
+          G.state='seek';
+          setObjective('Rejoins '+d.guardian+' au pied de la porte');
+        });
+      } else {
+        G.state='seek';
+        setObjective('Rejoins '+d.guardian+' au pied de la porte');
+      }
     }
     return;
   }
@@ -2994,7 +3097,7 @@ function tick(){
    DÉMARRAGE
    ============================================================ */
 var dotsBox=$('dots');
-for(var di=0;di<11;di++){ var dot=document.createElement('div'); dot.className='dot'; dotsBox.appendChild(dot); }
+for(var di=0;di<DOORS.length;di++){ var dot=document.createElement('div'); dot.className='dot'; dotsBox.appendChild(dot); }
 initScene();
 buildEnvironment(DOORS[0],0);
 buildGuardian(DOORS[0]);
